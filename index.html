@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="webFillLight — a simple offline counter for phones, tablets and desktops.">
-  <title>webFillLight</title>
+  <meta name="theme-color" content="#fff0dc">
+  <meta name="description" content="Use your phone, tablet or computer screen as a fill light. Adjust brightness and color temperature, then tap to hide the controls. Works offline.">
+  <title>webFillLight — Screen fill light</title>
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/app-192.png">
@@ -22,23 +22,67 @@
 <body>
   <main>
     <header>
-      <strong dir="ltr">webFillLight</strong>
-      <small id="version" dir="ltr"></small>
-      <select id="language" aria-label="Language"></select>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+      <h1 dir="ltr">
+        <svg class="mark" viewBox="-18 -18 36 36" aria-hidden="true">
+          <path d="M0-16V-9M0 9V16M-16 0H-9M9 0H16M-11.31-11.31l4.95 4.95M6.36 6.36l4.95 4.95M11.31-11.31L6.36-6.36M-6.36 6.36l-4.95 4.95"/>
+          <path transform="rotate(22.5)" d="M0-16V-9M0 9V16M-16 0H-9M9 0H16M-11.31-11.31l4.95 4.95M6.36 6.36l4.95 4.95M11.31-11.31L6.36-6.36M-6.36 6.36l-4.95 4.95"/>
+        </svg>
+        webFillLight<small id="version"></small>
+      </h1>
+      <div class="actions">
+        <label class="globe">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M2.5 12h19"/></svg>
+          <select id="language" aria-label="Language"></select>
+        </label>
+        <button id="help" aria-label="Help" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.4 9a2.65 2.65 0 1 1 4.2 2.3Q12 12.3 12 13.7M12 17h.01" /></svg>
+        </button>
+        <button id="full" aria-label="Full screen" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V4a1 1 0 0 1 1-1h5m6 0h5a1 1 0 0 1 1 1v5m0 6v5a1 1 0 0 1-1 1h-5m-6 0H4a1 1 0 0 1-1-1v-5"/></svg>
+        </button>
+        <button id="power" aria-label="Turn off">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v9M6.6 5.5a9 9 0 1 0 10.8 0"/></svg>
+        </button>
+      </div>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
+    <button id="screen" aria-label="Hide controls">
+      <span class="hint">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 9a5.6 5.6 0 1 1 10.6 0M10 15V6.8a1.5 1.5 0 0 1 3 0V12v-1a1.5 1.5 0 0 1 3 0v1.5a1.5 1.5 0 0 1 3 0V14a1.4 1.4 0 0 1 2.8.3V17q0 3-2.7 5H10l-6-7a1.7 1.7 0 0 1 2.4-2.3L10 16"/></svg>
+        <span data-text="hide">Tap the light to hide controls</span>
+      </span>
+    </button>
+    <section id="panel">
+      <div class="presets">
+        <button data-k="3000" aria-pressed="false" data-text="warm">Warm</button>
+        <button data-k="5000" aria-pressed="true" data-text="natural">Natural</button>
+        <button data-k="7000" aria-pressed="false" data-text="cool">Cool</button>
+      </div>
+      <div class="setting">
+        <label for="brightness">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M1 12h2M21 12h2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          <span data-text="brightness">Brightness</span>
+        </label>
+        <output for="brightness" id="level" dir="ltr">100%</output>
+        <input type="range" id="brightness" dir="ltr" min="1" max="100" value="100">
+      </div>
+      <div class="setting">
+        <label for="temperature">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 13.5v-9a3 3 0 0 1 6 0v9a5 5 0 1 1-6 0ZM12 10v7"/><circle fill="currentColor" cx="12" cy="17.5" r="1.2"/></svg>
+          <span data-text="temperature">Color temperature</span>
+        </label>
+        <output for="temperature" id="kelvin" dir="ltr">5000 K</output>
+        <input type="range" id="temperature" dir="ltr" min="2500" max="7500" step="100" value="5000">
+      </div>
     </section>
-    <button id="reset" data-text="clear">Clear</button>
+    <div id="notice" role="status"></div>
   </main>
   <dialog aria-labelledby="guide">
     <form method="dialog">
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+    <p data-text="usage"></p>
+    <p data-text="limits"></p>
     <!-- web:install -->
     <a id="offline" href="./offline.html" download="webFillLight.html">
       <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>

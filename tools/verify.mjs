@@ -55,3 +55,120 @@ test('cache and home screen assets are local', () => {
   assert.equal(manifest.start_url,'./');
   for (const icon of manifest.icons) assert.ok(files.has(icon.src), icon.src);
 });
+
+// Minimal DOM for the actual application and the scripts in the portable build.
+function lightApp({ saved, wakeLock, portable = false } = {}) {
+  const nodes = new Map();
+  function node(id) {
+    if (!nodes.has(id)) nodes.set(id, {
+      dataset: {}, classList: {toggle() {}}, style: {setProperty() {}},
+      options: [], add(option) { this.options.push(option); },
+      addEventListener(type, fn) { this['on' + type] = fn; },
+      setAttribute(key, value) { this[key] = value; },
+      querySelector: node, focus() {}, append() {}, remove() {},
+      firstElementChild: {cloneNode() {}}, setPointerCapture() {}
+    });
+    return nodes.get(id);
+  }
+  const html = read(portable ? 'offline.html' : 'index.html');
+  for (const [, id, value] of html.matchAll(/type="range" id="(\w+)"[^>]+ value="(\d+)"/g)) node(id).value = value;
+  const presets = [...html.matchAll(/data-k="(\d+)"/g)].map(([, k]) => {
+    node(k).dataset.k = k;
+    return node(k);
+  });
+  const store = new Map([['webFillLight.light', saved]]);
+  const document = Object.assign(node('document'), {
+    documentElement: node('html'), getElementById: node,
+    querySelectorAll: selector => selector === '[data-k]' ? presets : []
+  });
+  const source = portable
+    ? [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).join('\n')
+    : ['version.js', 'locales.js', 'app.js'].map(read).join('\n');
+  const context = {
+    document, window: node('window'), navigator: {wakeLock}, innerHeight: 800,
+    location: {search: ''}, Option: class {}, URLSearchParams, setTimeout() {}, clearTimeout() {}
+  };
+  if (!portable) context.localStorage = {
+    getItem: key => store.get(key), setItem: (key, value) => store.set(key, value)
+  };
+  runInNewContext(source, context);
+  return {node, store, color: () => document.documentElement.style.backgroundColor};
+}
+
+test('color presets, peak white, low light and power restore', () => {
+  const {node, color, store} = lightApp({saved: '{"level":109,"k":0}'});
+  assert.equal(color(), '#fff0dc');
+  node('3000').onclick();
+  assert.equal(color(), '#ffbc78');
+  node('7000').onclick();
+  assert.equal(color(), '#deedff');
+  node('temperature').value = '6500';
+  node('temperature').oninput();
+  assert.equal(color(), '#ffffff');
+  assert.equal(node('7000')['aria-pressed'], 'false');
+  node('brightness').value = '1';
+  node('brightness').oninput();
+  node('brightness').onchange();
+  assert.equal(color(), '#030303');
+  node('power').onclick();
+  assert.equal(color(), '#000000');
+  node('screen').onclick({detail: 0});
+  assert.equal(color(), '#030303');
+  assert.equal(lightApp({saved: store.get('webFillLight.light')}).color(), color());
+});
+
+test('portable file works without storage, wake lock or network', () => {
+  const {node, color} = lightApp({portable: true});
+  node('3000').onclick();
+  node('screen').onclick({detail: 0});
+  assert.equal(node('main').dataset.mode, 'light');
+  assert.equal(node('notice').textContent, messages.en.sleep);
+  node('document').onkeydown({key: 'Escape'});
+  assert.equal(node('main').dataset.mode, undefined);
+  assert.equal(color(), '#ffbc78');
+});
+
+test('swipe changes brightness, next tap toggles the panel once', () => {
+  const {node,store} = lightApp();
+  const screen = node('screen');
+  const touch = {cancelable:true, touches:[], changedTouches:[{}], preventDefault(){ this.cancelled=true; }};
+  const pointer = {isPrimary:true, pointerId:2, button:0, clientY:100};
+  screen.onpointerdown(pointer);
+  screen.onpointermove({...pointer, clientY:310});
+  screen.onlostpointercapture(pointer);
+  screen.ontouchend(touch);
+  assert.equal(node('main').dataset.mode, undefined);
+  assert.equal(JSON.parse(store.get('webFillLight.light')).level, 50);
+  screen.onpointerdown(pointer);
+  screen.onlostpointercapture(pointer);
+  screen.ontouchend(touch);
+  assert.equal(touch.cancelled, true);
+  assert.equal(node('main').dataset.mode, 'light');
+});
+
+test('release a late wake lock and reacquire after returning to the light', async () => {
+  let grant, releases = 0;
+  const wakeLock = {request: () => new Promise(resolve => { grant = resolve; })};
+  const {node} = lightApp({wakeLock});
+  const sentinel = {addEventListener() {}, async release() { releases++; }};
+  const tap = () => node('screen').onclick({detail:1});
+  const tick = () => new Promise(resolve => setImmediate(resolve));
+  tap();
+  tap();
+  grant(sentinel);
+  await tick();
+  assert.equal(releases,1);
+  tap();
+  grant(sentinel);
+  await tick();
+  const doc = node('document');
+  doc.hidden = true;
+  await doc.onvisibilitychange();
+  assert.equal(releases,2);
+  doc.hidden = false;
+  const pending = doc.onvisibilitychange();
+  grant(sentinel);
+  await pending;
+  tap();
+  assert.equal(releases,3);
+});
