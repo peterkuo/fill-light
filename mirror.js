@@ -17,6 +17,17 @@ function selfieFrame(video) {
   return canvas;
 }
 
+// Keep the normal path asynchronous. Only pay for the base64 copy on fallback.
+function encodeStill(canvas) {
+  const prefix = 'data:image/jpeg;base64,';
+  const data = canvas.toDataURL('image/jpeg', .95);
+  if (!data.startsWith(prefix) || data.length === prefix.length) throw Error('JPEG unavailable');
+  const bytes = atob(data.slice(prefix.length));
+  const buffer = new Uint8Array(bytes.length);
+  for (let i = 0; i < bytes.length; i++) buffer[i] = bytes.charCodeAt(i);
+  return new Blob([buffer], { type: 'image/jpeg' });
+}
+
 function createShutter(el, video, closeCamera, message) {
   const timer = el('timer');
   const shutter = el('shutter');
@@ -27,6 +38,7 @@ function createShutter(el, video, closeCamera, message) {
   let labels;
   let delay = 0;
   let timeout;
+  let encodeTimer;
   let deadline = 0;
   let busy = false;
   let ticket = 0;
@@ -50,6 +62,7 @@ function createShutter(el, video, closeCamera, message) {
   function cancel() {
     ticket++;
     clearTimeout(timeout);
+    clearTimeout(encodeTimer);
     deadline = 0;
     busy = false;
     render();
@@ -71,24 +84,36 @@ function createShutter(el, video, closeCamera, message) {
     busy = true;
     deadline = 0;
     render();
-    try {
-      selfieFrame(video).toBlob(blob => {
-        if (id !== ticket || document.hidden) return;
-        if (!blob) { fail(); return; }
-        try {
-          clearPhoto();
-          url = URL.createObjectURL(blob);
-          photo.setAttribute('src', url);
-          download.setAttribute('href', url);
-          download.download = 'webFillLight-' + Date.now() + '.jpg';
-          review.showModal();
-          closeCamera();
-        } catch {
-          clearPhoto();
-          fail();
-        }
-      }, 'image/jpeg', .95);
-    } catch { fail(); }
+    let frame;
+    try { frame = selfieFrame(video); }
+    catch { fail(); return; }
+
+    function finish(blob) {
+      if (id !== ticket) return;
+      if (document.hidden || !video.srcObject) { cancel(); return; }
+      clearTimeout(encodeTimer);
+      ticket++;
+      try {
+        // A stalled encoder must not leave the shutter disabled. Encode the
+        // frozen canvas, never a later camera frame, and ignore late callbacks.
+        if (!blob) blob = encodeStill(frame);
+        clearPhoto();
+        url = URL.createObjectURL(blob);
+        photo.setAttribute('src', url);
+        download.setAttribute('href', url);
+        download.download = 'webFillLight-' + Date.now() + '.jpg';
+        review.showModal();
+        closeCamera();
+      } catch {
+        clearPhoto();
+        fail();
+      } finally {
+        frame = null;
+      }
+    }
+    encodeTimer = setTimeout(() => finish(null), 1200);
+    try { frame.toBlob(finish, 'image/jpeg', .95); }
+    catch { finish(null); }
   }
   function tick() {
     if (!deadline || document.hidden) { cancel(); return; }

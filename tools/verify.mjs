@@ -285,17 +285,22 @@ function cameraFixture() {
       translate(...args) { calls.push(args); }, scale(...args) { calls.push(args); },
       drawImage(...args) { calls.push(args); }
     }),
+    toDataURL(type) { assert.equal(type, 'image/jpeg'); return 'data:image/jpeg;base64,/9j/2Q=='; },
     toBlob(done, type) { assert.equal(type,'image/jpeg'); this.done = done; }
   };
   const env = {
     document: { createElement(type) { assert.equal(type, 'canvas'); return canvas; } },
+    Blob, atob,
     performance: { now: () => now }, window: { addEventListener() {} },
     URL: {createObjectURL: () => 'blob:test', revokeObjectURL(url) { calls.push(url); }},
     setTimeout(fn, ms) { timers.set(++next, {fn, at: now + ms}); return next; },
     clearTimeout(id) { timers.delete(id); }
   };
   const factory = runInNewContext(read('mirror.js') + '\ncreateShutter', env);
-  const camera = factory(node, video, () => calls.push('stopped'), key => calls.push(key));
+  const camera = factory(node, video, () => {
+    calls.push('stopped');
+    camera.cancel(); // Mirror.stop resets the shutter before a retake.
+  }, key => calls.push(key));
   camera.translate(messages.en);
   function advance(ms) {
     now += ms;
@@ -339,13 +344,76 @@ test('timer cycles through 3 s, 10 s and off, shutter cancels and late ticks cap
   advance(9999);
   assert.equal(calls.length,0);
   advance(50);
-  advance(10000);
   assert.equal(calls.length,3);
+  canvas.toDataURL = () => 'data:,';
   canvas.done(null);
+  advance(10000);
+  assert.equal(calls.length,4);
   assert.equal(calls.at(-1),'photoError');
   assert.equal(node('shutter').disabled,false);
   node('timer').onclick();
   assert.equal(node('seconds').textContent,'');
+});
+
+test('slow JPEG after cancel and restart uses the original frame exactly once', async () => {
+  const { node, canvas, calls, advance, env } = cameraFixture();
+  let result;
+  env.URL.createObjectURL = blob => { result = blob; return 'blob:fallback'; };
+  node('timer').onclick();
+  node('shutter').onclick();
+  advance(400);
+  node('shutter').onclick();
+  advance(3150);
+  node('shutter').onclick();
+  advance(3000);
+  advance(1199);
+  assert.equal(node('review').open, undefined);
+  advance(1);
+  assert.equal(node('review').open, true);
+  assert.equal(result.type, 'image/jpeg');
+  assert.deepEqual([...new Uint8Array(await result.arrayBuffer())], [255,216,255,217]);
+  assert.equal(calls.length, 4); // translate, flip, one draw, one stop
+  const delayed = canvas.done;
+  node('dismiss').onclick();
+  delayed({});
+  assert.equal(node('review').open, false);
+  assert.equal(node('photo').src, undefined);
+  assert.equal(calls.at(-1), 'blob:fallback');
+});
+
+test('cancellation or backgrounding also disarms the emergency encoder', () => {
+  for (const background of [false, true]) {
+    const { camera, node, canvas, advance, env, calls } = cameraFixture();
+    node('shutter').onclick();
+    let encodes = 0;
+    canvas.toDataURL = () => { encodes++; };
+    if (background) env.document.hidden = true;
+    else camera.cancel();
+    advance(2000);
+    canvas.done({});
+    assert.equal(encodes, 0);
+    assert.equal(node('review').open, undefined);
+    assert.equal(calls.length, 3);
+  }
+});
+
+test('null or throwing JPEG encoder recovers and an old callback cannot interrupt a retake', () => {
+  const { node, canvas, advance, calls } = cameraFixture();
+  node('shutter').onclick();
+  const first = canvas.done;
+  first(null);
+  assert.equal(node('review').open, true);
+  node('dismiss').onclick();
+  node('shutter').onclick();
+  first({});
+  assert.equal(node('review').open, false);
+  advance(1200);
+  assert.equal(node('review').open, true);
+  node('dismiss').onclick();
+  canvas.toBlob = () => { throw Error('encoder unavailable'); };
+  node('shutter').onclick();
+  assert.equal(node('review').open, true);
+  assert.equal(calls.filter(value => value === 'stopped').length, 3);
 });
 
 test('background, cancellation and late encodes cannot produce a surprise photo', () => {
