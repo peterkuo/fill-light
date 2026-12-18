@@ -23,7 +23,12 @@ Tap the camera icon to request a local video preview. The browser chooses the ca
 
 Tap the white shutter for an immediate photo. Tap the timer beside it to cycle through **3 seconds**, **10 seconds** and **off**. Tap the shutter to start the countdown. Tap it again to cancel. Switching apps or turning the light off also cancels the countdown.
 
-The camera stops when the photo is ready. Choose **Retake** to reopen the mirror with the same timer, **Save photo** to download a JPEG, or **×** to discard the preview. The photo matches the mirrored framing without the buttons or countdown. Resolution depends on the camera stream and crop. Your browser may save the file to Downloads. On supported devices you can also press and hold the photo for saving options.
+The camera stops when the photo is ready. The JPEG matches the mirrored framing without the controls or countdown. Resolution depends on the camera stream and crop. **Retake** reopens the mirror with the same timer. **×** discards the preview.
+
+- On **iPhone and iPad**, tap **Save photo** and choose **Save Image** in the system share sheet if available. The down arrow downloads the JPEG directly. If file sharing is unavailable, **Save photo** downloads the file instead.
+- On **Android phones and tablets** and computers, **Save photo** downloads the JPEG. Check Downloads if it does not appear in your gallery.
+- Tap the **share icon** above the photo to send just the JPEG to an app you choose. It appears when the browser supports sharing the file. Canceling keeps the preview open. If sharing fails, tap **Save photo** to download the JPEG.
+- On supported devices, press and hold the image for more options. Browsers and installed apps determine which actions are available. The website cannot verify that a photo reached your photo library.
 
 ## Home screen and offline use
 
@@ -38,7 +43,7 @@ Open the home screen icon once while online to let the browser cache the files. 
 
 The globe menu lets you choose a language or return to **Automatic**. Automatic follows only your browser’s first language, falling back to English. A URL such as `?lang=zh-TW` overrides your choice for that visit.
 
-The mirror never requests audio, records video or uploads images. Photos stay in memory for review until you close the preview or retake the photo. Only photos you choose to save are kept. When local storage is available, the app saves language, lighting settings and favorites on this device. Without storage, favorites last only for the current page session. The offline HTML includes no saved settings or photos. The app uses no analytics, third-party scripts or remote fonts. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) logs visitor IP addresses for security.
+The mirror never requests audio, records video or uploads images. Photos stay in memory for review until you close the preview or retake the photo. Saving or sharing passes the JPEG to your device or chosen app. Its own storage and backup settings apply. When local storage is available, the app saves language, lighting settings and favorites on this device. Without storage, favorites last only for the current page session. The offline HTML includes no saved settings or photos. The app uses no analytics, third-party scripts or remote fonts. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) logs visitor IP addresses for security.
 
 ## Development
 

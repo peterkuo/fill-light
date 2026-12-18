@@ -182,11 +182,17 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
 }
 #review { padding: 0 16px 16px; width: min(92vw, 30rem); max-height: 92vh; max-height: 92dvh }
 .review-head, .review-actions { display: flex; align-items: center; gap: 10px }
-.review-head { justify-content: space-between; padding: 6px 0 }
+#review[open] { display: flex; flex-direction: column }
+.review-head { gap: 4px; padding: 6px 0 }
+#photoTitle { margin-inline-end: auto; overflow-wrap: anywhere }
+#directDownload { display: grid; place-items: center; color: inherit; min-width: 44px; min-height: 44px; border-radius: 50% }
+#sharePhoto:disabled, #saveToPhotos:disabled { opacity: .6 }
+#photoHint { text-align: center; font-size: .82rem; color: #695f55; margin: 9px 0 0; text-wrap: pretty }
+#photoHint:empty { display: none }
 #photo {
   -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto;
   display: block; margin-inline: auto; border-radius: 14px; max-width: 100%;
-  max-height: calc(90vh - 140px); max-height: calc(90dvh - 140px); object-fit: contain;
+  min-height: 56px; min-width: 0; object-fit: contain;
 }
 #dismiss { background: #ede6dc; font-size: 1.5rem }
 .review-actions { margin-top: 14px }
@@ -195,8 +201,8 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
   border-radius: 14px; padding: 6px; font-weight: 550; overflow-wrap: anywhere;
 }
 #retake { background: #ede6dc }
-#downloadPhoto { background: #302d29; color: white; text-decoration: none }
-#downloadPhoto:focus-visible { outline-color: #302d29 }
+#downloadPhoto, #saveToPhotos { background: #302d29; color: white; text-decoration: none }
+#downloadPhoto:focus-visible, #saveToPhotos:focus-visible { outline-color: #302d29 }
 #camera[aria-busy=true] { outline: 2px dashed currentColor }
 #camera[aria-pressed=true] { background: #354d41; color: white }
 @media (max-width: 540px) {

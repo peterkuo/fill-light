@@ -158,6 +158,7 @@
     <p data-text="usage"></p>
     <p data-text="controls"></p>
     <p data-text="privacy"></p>
+    <p data-text="shareHelp"></p>
     <p data-text="limits"></p>
     <!-- web:install -->
     <a id="offline" href="./offline.html" download="webFillLight.html">
@@ -176,13 +177,21 @@
   <dialog id="review" aria-labelledby="photoTitle">
     <div class="review-head">
       <h2 id="photoTitle" data-text="photo">Photo</h2>
+      <a id="directDownload" aria-label="Download JPEG" download hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-3"/></svg>
+      </a>
+      <button id="sharePhoto" aria-label="Share photo" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V2m-4 4 4-4 4 4M8 9H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V10a1 1 0 0 0-1-1h-3"/></svg>
+      </button>
       <button id="dismiss" aria-label="Close">×</button>
     </div>
     <img id="photo" alt="Photo">
     <div class="review-actions">
       <button id="retake" data-text="retake">Retake</button>
-      <a id="downloadPhoto" data-text="savePhoto" download>Save photo</a>
+      <button id="saveToPhotos" data-text="savePhoto" aria-describedby="photoHint" hidden>Save photo</button>
+      <a id="downloadPhoto" data-text="savePhoto" aria-describedby="photoHint" download>Save photo</a>
     </div>
+    <p id="photoHint" role="status"></p>
   </dialog>
 </body>
 </html>

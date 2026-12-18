@@ -28,13 +28,91 @@ function encodeStill(canvas) {
   return new Blob([buffer], { type: 'image/jpeg' });
 }
 
+// Prepare the File before the tap so the native sheet opens with user activation.
+function createPhotoActions(el) {
+  const download = el('downloadPhoto');
+  const save = el('saveToPhotos');
+  const share = el('sharePhoto');
+  const direct = el('directDownload');
+  const hint = el('photoHint');
+  let file = null;
+  let pending = false;
+  let apple = false;
+  let status = '';
+  let labels;
+
+  function render() {
+    const useSheet = apple && !!file && status !== 'shareError';
+    save.hidden = !useSheet;
+    download.hidden = useSheet;
+    direct.hidden = !useSheet;
+    share.hidden = !file;
+    share.disabled = save.disabled = pending;
+    if (!labels) return;
+    for (const [control, label] of [[share, labels.sharePhoto], [direct, labels.downloadJpeg]]) {
+      control.title = label;
+      control.setAttribute('aria-label', label);
+    }
+    hint.textContent = labels[status] || '';
+  }
+  function clear() {
+    file = null;
+    pending = false;
+    status = '';
+    for (const link of [download, direct]) {
+      link.removeAttribute('href');
+      link.removeAttribute('download');
+    }
+    render();
+  }
+  function prepare(blob, url) {
+    const name = 'webFillLight-' + Date.now() + '.jpg';
+    for (const link of [download, direct]) {
+      link.setAttribute('href', url);
+      link.download = name;
+    }
+    const nav = globalThis.navigator;
+    // iPadOS can request desktop pages and identify as a touch-capable Mac.
+    apple = /iPhone|iPad|iPod/.test(nav?.userAgent) ||
+      (nav?.platform === 'MacIntel' && nav.maxTouchPoints > 1);
+    if (nav?.share && nav.canShare && typeof File === 'function') {
+      try {
+        const jpeg = new File([blob], name, { type: 'image/jpeg' });
+        if (nav.canShare({ files: [jpeg] })) file = jpeg;
+      } catch { /* File sharing may be restricted. Keep the download link. */ }
+    }
+    status = apple && file ? 'appleSave' : 'downloadHint';
+    render();
+  }
+  async function openSheet() {
+    if (pending || !file || !el('review').open || document.hidden) return;
+    const current = file;
+    pending = true;
+    render();
+    try {
+      await navigator.share({ files: [current] });
+      if (current === file) status = apple ? 'appleSave' : 'downloadHint';
+    } catch (error) {
+      // A dismissal must never start a download or discard the photo.
+      if (current === file && error?.name !== 'AbortError') status = 'shareError';
+    } finally {
+      if (current === file) {
+        pending = false;
+        render();
+      }
+    }
+  }
+  save.onclick = share.onclick = openSheet;
+  return { prepare, clear, translate(t) { labels = t; render(); } };
+}
+
 function createShutter(el, video, closeCamera, message) {
   const timer = el('timer');
   const shutter = el('shutter');
   const counter = el('countdown');
   const review = el('review');
   const photo = el('photo');
-  const download = el('downloadPhoto');
+  const actions = createPhotoActions(el);
   let labels;
   let delay = 0;
   let timeout;
@@ -70,7 +148,7 @@ function createShutter(el, video, closeCamera, message) {
   function clearPhoto() {
     if (!url) return;
     photo.removeAttribute('src');
-    download.removeAttribute('href');
+    actions.clear();
     URL.revokeObjectURL(url);
     url = null;
   }
@@ -100,8 +178,7 @@ function createShutter(el, video, closeCamera, message) {
         clearPhoto();
         url = URL.createObjectURL(blob);
         photo.setAttribute('src', url);
-        download.setAttribute('href', url);
-        download.download = 'webFillLight-' + Date.now() + '.jpg';
+        actions.prepare(blob, url);
         review.showModal();
         closeCamera();
       } catch {
@@ -154,6 +231,7 @@ function createShutter(el, video, closeCamera, message) {
     translate(t) {
       labels = t;
       photo.alt = t.photo;
+      actions.translate(t);
       render();
     }
   };

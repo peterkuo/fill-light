@@ -312,6 +312,99 @@ function cameraFixture() {
   return { camera, node, canvas, video, calls, advance, env };
 }
 
+function reviewFixture(nav) {
+  const fixture = cameraFixture();
+  const { env, node, canvas } = fixture;
+  env.navigator = nav;
+  env.File = File;
+  function expose() {
+    node('shutter').onclick();
+    canvas.done(new Blob(['photo'], { type: 'image/jpeg' }));
+  }
+  expose();
+  return { ...fixture, expose };
+}
+
+test('iPhone and desktop-mode iPad save through the sheet with one JPEG and a direct download', async () => {
+  for (const device of [{userAgent: 'iPhone'}, {userAgent: 'Macintosh', platform: 'MacIntel', maxTouchPoints: 5}]) {
+    const payloads = [];
+    const { node } = reviewFixture({
+      ...device, canShare: data => data.files.length === 1, share: data => payloads.push(data)
+    });
+    assert.equal(payloads.length, 0);
+    assert.equal(node('saveToPhotos').hidden, false);
+    assert.equal(node('downloadPhoto').hidden, true);
+    assert.equal(node('directDownload').href, 'blob:test');
+    assert.equal(node('directDownload').hidden, false);
+    assert.equal(node('photoHint').textContent, messages.en.appleSave);
+    await node('saveToPhotos').onclick();
+    await node('sharePhoto').onclick();
+    assert.equal(payloads.length, 2);
+    assert.deepEqual(Object.keys(payloads[0]), ['files']);
+    const jpeg = payloads[0].files[0];
+    assert.equal(jpeg, payloads[1].files[0]);
+    assert.equal(jpeg.name, node('directDownload').download);
+    assert.equal(jpeg.type, 'image/jpeg');
+    assert.equal(await jpeg.text(), 'photo');
+    node('dismiss').onclick();
+    assert.equal(node('directDownload').href, undefined);
+    assert.equal(node('sharePhoto').hidden, true);
+  }
+});
+
+test('Android keeps direct save and treats share cancellation as a no-op', async () => {
+  const { node } = reviewFixture({
+    userAgent: 'Android', canShare: () => true,
+    share() { throw new DOMException('Dismissed', 'AbortError'); }
+  });
+  assert.equal(node('sharePhoto').hidden, false);
+  assert.equal(node('saveToPhotos').hidden, true);
+  await node('sharePhoto').onclick();
+  assert.equal(node('sharePhoto').disabled, false);
+  assert.equal(node('downloadPhoto').hidden, false);
+  assert.equal(node('downloadPhoto').href, 'blob:test');
+  assert.equal(node('photoHint').textContent, messages.en.downloadHint);
+  assert.equal(node('review').open, true);
+});
+
+test('unsupported or rejected file sharing always leaves a usable download', async () => {
+  for (const canShare of [undefined, () => false, () => { throw Error('blocked'); }]) {
+    const { node } = reviewFixture({userAgent: 'iPad', share() {}, canShare});
+    assert.equal(node('sharePhoto').hidden, true);
+    assert.equal(node('downloadPhoto').hidden, false);
+    assert.equal(node('downloadPhoto').href, 'blob:test');
+  }
+  const { node, env } = reviewFixture({
+    userAgent: 'iPhone', canShare: () => true, share: async () => { throw Error('blocked'); }
+  });
+  await node('saveToPhotos').onclick();
+  assert.equal(node('photoHint').textContent, messages.en.shareError);
+  assert.equal(node('downloadPhoto').hidden, false);
+  assert.equal(node('downloadPhoto').href, 'blob:test');
+  env.navigator.share = async () => {};
+  await node('sharePhoto').onclick();
+  assert.equal(node('photoHint').textContent, messages.en.appleSave);
+});
+
+test('a pending share cannot be duplicated or change a later photo', async () => {
+  let rejectShare;
+  let opens = 0;
+  const { node, expose } = reviewFixture({
+    userAgent: 'iPhone', canShare: () => true,
+    share: () => new Promise((_, reject) => { opens++; rejectShare = reject; })
+  });
+  const first = node('sharePhoto').onclick();
+  await node('saveToPhotos').onclick();
+  assert.equal(opens, 1);
+  node('dismiss').onclick();
+  expose();
+  rejectShare(Error('old result'));
+  await first;
+  assert.equal(node('saveToPhotos').disabled, false);
+  assert.equal(node('photoHint').textContent, messages.en.appleSave);
+  assert.equal(node('review').open, true);
+});
+
 test('shutter exports the centered mirror crop and disposes of the JPEG on close', () => {
   const { node, canvas, video, calls } = cameraFixture();
   node('shutter').onclick();

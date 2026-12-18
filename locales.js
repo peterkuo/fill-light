@@ -60,7 +60,7 @@ const messages = {
     "hexError": "Enter 6 hex digits, e.g. FFCC88.",
     "camError": "Camera unavailable. Check camera access or open the HTTPS site.",
     "controls": "Swipe sideways to switch lights. Scenes set color and brightness. Tap the split icon, select A or B, then choose a color. Drag the divider or slider. The heart saves or removes the entire setup.",
-    "privacy": "Tap the camera for a movable mirror. Tap the white shutter to take a mirrored photo. The timer cycles through 3 s, 10 s and off. Tap the shutter again to cancel. Save the photo or retake it. Photos stay on your device. The camera stops after capture, on close, in the background or when the light is off.",
+    "privacy": "Tap the camera for a movable mirror. Tap the white shutter to take a mirrored photo. The timer cycles through 3 s, 10 s and off. Tap the shutter again to cancel. Save the photo or retake it. The app never uploads photos. The camera stops after capture, on close, in the background or when the light is off.",
     "timer": "Self-timer",
     "now": "Off",
     "shoot": "Take photo",
@@ -68,6 +68,12 @@ const messages = {
     "photo": "Photo",
     "retake": "Retake",
     "savePhoto": "Save photo",
+    "sharePhoto": "Share photo",
+    "downloadJpeg": "Download JPEG",
+    "appleSave": "Choose “Save Image” in the share menu.",
+    "downloadHint": "Find the JPEG in Downloads.",
+    "shareError": "Can’t share. Use Save photo to download the JPEG.",
+    "shareHelp": "Where supported, tap Share to send the JPEG to an app you choose. You can also press and hold the photo.",
     "photoError": "Couldn’t take a photo. Try again."
   },
   "zh-TW": {
@@ -137,6 +143,12 @@ const messages = {
     "photo": "照片",
     "retake": "重拍",
     "savePhoto": "儲存照片",
+    "sharePhoto": "分享照片",
+    "downloadJpeg": "下載 JPEG",
+    "appleSave": "在分享選單選「儲存影像」加入相簿。",
+    "downloadHint": "儲存後可在「下載項目」找到 JPEG。",
+    "shareError": "無法分享，請點「儲存照片」下載 JPEG。",
+    "shareHelp": "支援時，點分享圖示可將 JPEG 傳給你選的 App。也可以長按照片查看儲存選項。",
     "photoError": "拍照失敗，請再試一次。"
   },
   "zh-CN": {
@@ -206,6 +218,12 @@ const messages = {
     "photo": "照片",
     "retake": "重拍",
     "savePhoto": "保存照片",
+    "sharePhoto": "分享照片",
+    "downloadJpeg": "下载 JPEG",
+    "appleSave": "在分享菜单中选“存储图像”加入相册。",
+    "downloadHint": "保存后可在下载目录找到 JPEG。",
+    "shareError": "无法分享，请点“保存照片”下载 JPEG。",
+    "shareHelp": "设备支持时，轻点分享图标将 JPEG 发送到你选择的应用。也可长按照片查看保存选项。",
     "photoError": "拍照失败，请重试。"
   },
   "ja": {
@@ -275,6 +293,12 @@ const messages = {
     "photo": "写真",
     "retake": "撮り直す",
     "savePhoto": "写真を保存",
+    "sharePhoto": "写真を共有",
+    "downloadJpeg": "JPEG をダウンロード",
+    "appleSave": "共有メニューで「画像を保存」を選択します。",
+    "downloadHint": "保存した JPEG はダウンロード先にあります。",
+    "shareError": "共有できません。「写真を保存」でダウンロードできます。",
+    "shareHelp": "対応端末では共有ボタンから選んだアプリに JPEG を送れます。写真の長押しでも保存方法を確認できます。",
     "photoError": "撮影できませんでした。もう一度お試しください。"
   },
   "ko": {
@@ -344,6 +368,12 @@ const messages = {
     "photo": "사진",
     "retake": "다시 찍기",
     "savePhoto": "사진 저장",
+    "sharePhoto": "사진 공유",
+    "downloadJpeg": "JPEG 다운로드",
+    "appleSave": "공유 메뉴에서 ‘이미지 저장’을 선택하세요.",
+    "downloadHint": "저장한 JPEG는 다운로드 폴더에서 찾을 수 있습니다.",
+    "shareError": "공유할 수 없습니다. 사진 저장을 눌러 다운로드하세요.",
+    "shareHelp": "지원 기기에서는 공유 버튼으로 선택한 앱에 JPEG를 보낼 수 있습니다. 사진을 길게 눌러 저장 옵션을 확인하세요.",
     "photoError": "촬영하지 못했습니다. 다시 시도하세요."
   },
   "es": {
@@ -413,6 +443,12 @@ const messages = {
     "photo": "Foto",
     "retake": "Repetir",
     "savePhoto": "Guardar foto",
+    "sharePhoto": "Compartir foto",
+    "downloadJpeg": "Descargar JPEG",
+    "appleSave": "Elige «Guardar imagen» al compartir.",
+    "downloadHint": "Busca el JPEG en Descargas.",
+    "shareError": "No se pudo compartir. Pulsa Guardar foto para descargar.",
+    "shareHelp": "Si es compatible, pulsa Compartir para enviar el JPEG a la app que elijas. También puedes mantener pulsada la foto.",
     "photoError": "No se pudo tomar la foto. Inténtalo de nuevo."
   },
   "pt": {
@@ -482,6 +518,12 @@ const messages = {
     "photo": "Foto",
     "retake": "Tirar outra",
     "savePhoto": "Salvar foto",
+    "sharePhoto": "Compartilhar foto",
+    "downloadJpeg": "Baixar JPEG",
+    "appleSave": "Escolha “Salvar Imagem” ao compartilhar.",
+    "downloadHint": "Procure o JPEG em Downloads.",
+    "shareError": "Não foi possível compartilhar. Toque em Salvar foto para baixar.",
+    "shareHelp": "Se disponível, toque em Compartilhar para enviar o JPEG ao app que escolher. Você também pode manter a foto pressionada.",
     "photoError": "Não foi possível tirar a foto. Tente novamente."
   },
   "fr": {
@@ -551,6 +593,12 @@ const messages = {
     "photo": "Photo",
     "retake": "Reprendre",
     "savePhoto": "Enregistrer la photo",
+    "sharePhoto": "Partager la photo",
+    "downloadJpeg": "Télécharger le JPEG",
+    "appleSave": "Choisissez « Enregistrer l’image » dans le menu de partage.",
+    "downloadHint": "Retrouvez le JPEG dans Téléchargements.",
+    "shareError": "Partage impossible. Touchez Enregistrer la photo pour télécharger.",
+    "shareHelp": "Si disponible, touchez Partager pour envoyer le JPEG à l’app de votre choix. Vous pouvez aussi appuyer longuement sur la photo.",
     "photoError": "Échec de la prise de vue. Réessayez."
   },
   "de": {
@@ -620,6 +668,12 @@ const messages = {
     "photo": "Foto",
     "retake": "Wiederholen",
     "savePhoto": "Foto speichern",
+    "sharePhoto": "Foto teilen",
+    "downloadJpeg": "JPEG herunterladen",
+    "appleSave": "Wähle „Bild sichern“ im Teilen-Menü.",
+    "downloadHint": "Die JPEG-Datei findest du in den Downloads.",
+    "shareError": "Teilen nicht möglich. Tippe zum Herunterladen auf „Foto speichern“.",
+    "shareHelp": "Wenn verfügbar, sende das JPEG über „Teilen“ an eine App deiner Wahl. Du kannst das Foto auch gedrückt halten.",
     "photoError": "Aufnahme fehlgeschlagen. Versuche es erneut."
   },
   "it": {
@@ -689,6 +743,12 @@ const messages = {
     "photo": "Foto",
     "retake": "Ripeti",
     "savePhoto": "Salva foto",
+    "sharePhoto": "Condividi foto",
+    "downloadJpeg": "Scarica JPEG",
+    "appleSave": "Scegli “Salva immagine” nel menu di condivisione.",
+    "downloadHint": "Trovi il JPEG in Download.",
+    "shareError": "Condivisione non disponibile. Tocca Salva foto per scaricare.",
+    "shareHelp": "Se disponibile, tocca Condividi per inviare il JPEG all’app che preferisci. Puoi anche tenere premuta la foto.",
     "photoError": "Scatto non riuscito. Riprova."
   },
   "ru": {
@@ -758,6 +818,12 @@ const messages = {
     "photo": "Фото",
     "retake": "Переснять",
     "savePhoto": "Сохранить фото",
+    "sharePhoto": "Поделиться фото",
+    "downloadJpeg": "Скачать JPEG",
+    "appleSave": "В меню «Поделиться» выберите «Сохранить изображение».",
+    "downloadHint": "Ищите JPEG в загрузках.",
+    "shareError": "Не удалось поделиться. Нажмите «Сохранить фото» для загрузки.",
+    "shareHelp": "Если доступно, нажмите «Поделиться», чтобы отправить JPEG в выбранное приложение. Можно также нажать и удерживать фото.",
     "photoError": "Не удалось сделать снимок. Повторите попытку."
   },
   "tr": {
@@ -827,6 +893,12 @@ const messages = {
     "photo": "Fotoğraf",
     "retake": "Tekrar çek",
     "savePhoto": "Fotoğrafı kaydet",
+    "sharePhoto": "Fotoğrafı paylaş",
+    "downloadJpeg": "JPEG indir",
+    "appleSave": "Paylaş menüsünden “Görüntüyü Kaydet”i seçin.",
+    "downloadHint": "JPEG dosyasını İndirilenler’de bulabilirsiniz.",
+    "shareError": "Paylaşılamadı. İndirmek için Fotoğrafı kaydet’e dokunun.",
+    "shareHelp": "Destekleniyorsa Paylaş ile JPEG dosyasını seçtiğiniz uygulamaya gönderin. Fotoğrafa basılı tutmayı da deneyebilirsiniz.",
     "photoError": "Fotoğraf çekilemedi. Tekrar deneyin."
   },
   "ar": {
@@ -896,6 +968,12 @@ const messages = {
     "photo": "الصورة",
     "retake": "إعادة التصوير",
     "savePhoto": "حفظ الصورة",
+    "sharePhoto": "مشاركة الصورة",
+    "downloadJpeg": "تنزيل JPEG",
+    "appleSave": "اختر «حفظ الصورة» من قائمة المشاركة.",
+    "downloadHint": "ابحث عن ملف JPEG في التنزيلات.",
+    "shareError": "تعذرت المشاركة. اضغط «حفظ الصورة» للتنزيل.",
+    "shareHelp": "إذا كانت المشاركة متاحة، اضغط على رمزها لإرسال ملف JPEG إلى تطبيق تختاره. يمكنك أيضًا الضغط مطولًا على الصورة.",
     "photoError": "تعذر التقاط الصورة. حاول مجددًا."
   },
   "hi": {
@@ -965,6 +1043,12 @@ const messages = {
     "photo": "फ़ोटो",
     "retake": "फिर लें",
     "savePhoto": "फ़ोटो सहेजें",
+    "sharePhoto": "फ़ोटो शेयर करें",
+    "downloadJpeg": "JPEG डाउनलोड करें",
+    "appleSave": "शेयर मेन्यू में “इमेज सहेजें” चुनें।",
+    "downloadHint": "JPEG को डाउनलोड फ़ोल्डर में देखें।",
+    "shareError": "शेयर नहीं हुआ। डाउनलोड के लिए “फ़ोटो सहेजें” दबाएँ।",
+    "shareHelp": "उपलब्ध होने पर शेयर बटन से JPEG अपनी पसंद के ऐप में भेजें। आप फ़ोटो को दबाकर भी रख सकते हैं।",
     "photoError": "फ़ोटो नहीं ली जा सकी। फिर कोशिश करें।"
   },
   "bn": {
@@ -1034,6 +1118,12 @@ const messages = {
     "photo": "ছবি",
     "retake": "আবার তুলুন",
     "savePhoto": "ছবি সংরক্ষণ",
+    "sharePhoto": "ছবি শেয়ার করুন",
+    "downloadJpeg": "JPEG ডাউনলোড করুন",
+    "appleSave": "শেয়ার মেনু থেকে “ছবি সংরক্ষণ” বেছে নিন।",
+    "downloadHint": "ডাউনলোড ফোল্ডারে JPEG খুঁজুন।",
+    "shareError": "শেয়ার করা যায়নি। ডাউনলোড করতে “ছবি সংরক্ষণ” চাপুন।",
+    "shareHelp": "সুবিধাটি থাকলে শেয়ার বোতাম দিয়ে পছন্দের অ্যাপে JPEG পাঠান। ছবিটি চেপে ধরেও দেখতে পারেন।",
     "photoError": "ছবি তোলা যায়নি। আবার চেষ্টা করুন।"
   },
   "id": {
@@ -1103,6 +1193,12 @@ const messages = {
     "photo": "Foto",
     "retake": "Foto ulang",
     "savePhoto": "Simpan foto",
+    "sharePhoto": "Bagikan foto",
+    "downloadJpeg": "Unduh JPEG",
+    "appleSave": "Pilih “Simpan Gambar” di menu berbagi.",
+    "downloadHint": "Cari JPEG di folder Unduhan.",
+    "shareError": "Tidak dapat berbagi. Ketuk Simpan foto untuk mengunduh.",
+    "shareHelp": "Jika tersedia, ketuk Bagikan untuk mengirim JPEG ke aplikasi pilihan Anda. Anda juga bisa menekan lama foto.",
     "photoError": "Gagal mengambil foto. Coba lagi."
   },
   "vi": {
@@ -1172,6 +1268,12 @@ const messages = {
     "photo": "Ảnh",
     "retake": "Chụp lại",
     "savePhoto": "Lưu ảnh",
+    "sharePhoto": "Chia sẻ ảnh",
+    "downloadJpeg": "Tải JPEG xuống",
+    "appleSave": "Chọn “Lưu hình ảnh” trong menu chia sẻ.",
+    "downloadHint": "Tìm ảnh JPEG trong thư mục Tải về.",
+    "shareError": "Không thể chia sẻ. Nhấn Lưu ảnh để tải xuống.",
+    "shareHelp": "Nếu được hỗ trợ, nhấn Chia sẻ để gửi ảnh JPEG đến ứng dụng bạn chọn. Bạn cũng có thể nhấn giữ ảnh.",
     "photoError": "Không chụp được ảnh. Hãy thử lại."
   },
   "th": {
@@ -1241,6 +1343,12 @@ const messages = {
     "photo": "ภาพถ่าย",
     "retake": "ถ่ายใหม่",
     "savePhoto": "บันทึกภาพ",
+    "sharePhoto": "แชร์ภาพ",
+    "downloadJpeg": "ดาวน์โหลด JPEG",
+    "appleSave": "เลือก “บันทึกรูปภาพ” ในเมนูแชร์",
+    "downloadHint": "ดูไฟล์ JPEG ในโฟลเดอร์ดาวน์โหลด",
+    "shareError": "แชร์ไม่ได้ แตะบันทึกภาพเพื่อดาวน์โหลด",
+    "shareHelp": "หากอุปกรณ์รองรับ ให้แตะแชร์เพื่อส่ง JPEG ไปยังแอปที่เลือก หรือแตะภาพค้างไว้เพื่อดูตัวเลือก",
     "photoError": "ถ่ายภาพไม่ได้ โปรดลองอีกครั้ง"
   }
 };
