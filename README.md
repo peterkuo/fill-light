@@ -2,16 +2,24 @@
 
 **[Open webFillLight](https://peterkuo.github.io/webFillLight/)**
 
-Use the screen of an iPhone, iPad, Android phone, Android tablet or computer as a soft light for video calls, portraits or small objects. Point the screen toward your subject. No camera, flash, account or network connection is needed for the light.
+Use the screen of an iPhone, iPad, Android phone, Android tablet or computer as a soft light for video calls, portraits or small objects. Point the screen toward your subject. The light works without camera access. Turn on the optional selfie mirror to see yourself as you adjust the light.
 
 ## Using the light
 
-- Start with **Natural** (5000 K). Choose **Warm** (3000 K) for amber light or **Cool** (7000 K) for a blue tint. For pure white, set **6500 K** and **100%**.
-- Adjust brightness and color temperature with the sliders. Swipe up or down on the light to change brightness with one hand.
+- **Palette** has eight colors. Pick one to change the current light without changing brightness. Start with Natural (5000 K) or use White at 100% for full white.
+- **Scenes** sets the whole light, including brightness. Try Selfie for soft peach, Sunset for a warm top and bottom split, or Neon for lilac and blue side by side.
+- **Adjust** lets you pick a color, type six hex digits or choose 2500–7500 K. Selecting a temperature replaces the custom color. A dash means the current color has no Kelvin value.
+- Tap the divided rectangle for **two colors**. Select A (left or top) or B (right or bottom), then use Palette or Adjust. Drag the divider or use the percentage slider to change A’s share. Use the arrows to swap colors or rotate the split. Tap the divided rectangle again to keep A alone.
+- Tap the **heart** to save the whole light on this device. Tap it again to remove that setup. Choose a swatch in **Favorites** to restore it.
+- Swipe up or down on the light for brightness. Swipe sideways to move through the current collection. In Adjust, a sideways swipe cycles through the palette.
 - Tap the lit area to hide the controls. Tap again or press Escape to bring them back. The full-screen button hides browser controls where supported.
 - Tap the power symbol to show a black screen. Tap anywhere to restore your light. The device remains on.
 
 The sliders change pixel colors. For stronger light, turn up your device’s display brightness. Kelvin values are approximate. Display settings and ambient light affect the result. Keep the app visible. With controls hidden, it requests a screen wake lock. Your browser or power settings may still let the display sleep.
+
+## Selfie mirror
+
+Tap the camera icon to request a local video preview. The browser chooses the camera, with the front camera preferred. Drag the mirrored view, use its arrow button to cycle through sizes, or tap × to stop it. Hiding the controls leaves the mirror visible. Turning off the light or leaving the page stops the camera. If permission is denied, check browser permissions on the HTTPS site. Local files and in-app viewers may restrict camera access.
 
 ## Home screen and offline use
 
@@ -26,7 +34,7 @@ Open the home screen icon once while online to let the browser cache the files. 
 
 The globe menu lets you choose a language or return to **Automatic**. Automatic follows only your browser’s first language, falling back to English. A URL such as `?lang=zh-TW` overrides your choice for that visit.
 
-When local storage is available, the app saves the selected language, light level and color temperature on this device. Downloads include no saved settings. The app uses no analytics, third-party scripts or remote fonts. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) logs visitor IP addresses for security.
+The mirror never requests audio, records video or uploads images. When local storage is available, the app saves language, lighting settings and favorites on this device. Without storage, favorites last only for the current page session. Downloads include no saved settings. The app uses no analytics, third-party scripts or remote fonts. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) logs visitor IP addresses for security.
 
 ## Development
 
@@ -35,10 +43,10 @@ Use Node.js 22.15+ or 24+ and Git. From the project root, run
 ```sh
 node tools/offline.mjs
 node --test tools/verify.mjs
-node tools/preview.mjs 4178
+node tools/preview.mjs 4182
 ```
 
-Open [the local preview](http://127.0.0.1:4178/). Use a fresh port to avoid an older service worker during development. Run `node tools/icons.mjs` to regenerate the three PNG icons after changes to their drawing code. Rebuild and commit `offline.html` whenever the interface, scripts, translations, license or version change.
+Open [the local preview](http://127.0.0.1:4182/). Use a fresh port to avoid an older service worker during development. Run `node tools/icons.mjs` to regenerate the three PNG icons after changes to their drawing code. Rebuild and commit `offline.html` whenever the interface, scripts, translations, license or version change.
 
 GitHub Pages serves the root of `main` in [peterkuo/webFillLight](https://github.com/peterkuo/webFillLight). Keep the [sitemap](https://peterkuo.github.io/webFillLight/sitemap.xml) and alternate links in sync with the 18 languages and the automatic entry.
 

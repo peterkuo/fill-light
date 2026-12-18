@@ -71,7 +71,7 @@ test('cache and home screen assets are local', () => {
 });
 
 // Minimal DOM for the actual application and the scripts in the portable build.
-function lightApp({ saved, wakeLock, portable = false } = {}) {
+function lightApp({ saved, wakeLock, mediaDevices, portable = false } = {}) {
   const nodes = new Map();
   function node(id) {
     if (!nodes.has(id)) nodes.set(id, {
@@ -79,34 +79,35 @@ function lightApp({ saved, wakeLock, portable = false } = {}) {
       options: [], add(option) { this.options.push(option); },
       addEventListener(type, fn) { this['on' + type] = fn; },
       setAttribute(key, value) { this[key] = value; },
-      querySelector: node, focus() {}, append() {}, remove() {},
+      children: [], removeAttribute(key) { delete this[key]; },
+      querySelector: node, focus() {}, append(...items) { this.children.push(...items); },
+      replaceChildren() { this.children = []; }, remove() {},
+      getBoundingClientRect() { return {left:0,top:50,width:400,height:400,right:400,bottom:450}; },
       firstElementChild: {cloneNode() {}}, setPointerCapture() {}
     });
     return nodes.get(id);
   }
   const html = read(portable ? 'offline.html' : 'index.html');
   for (const [, id, value] of html.matchAll(/type="range" id="(\w+)"[^>]+ value="(\d+)"/g)) node(id).value = value;
-  const presets = [...html.matchAll(/data-k="(\d+)"/g)].map(([, k]) => {
-    node(k).dataset.k = k;
-    return node(k);
-  });
+  let serial = 0;
   const store = new Map([['webFillLight.light', saved]]);
   const document = Object.assign(node('document'), {
     documentElement: node('html'), getElementById: node,
-    querySelectorAll: selector => selector === '[data-k]' ? presets : []
+    createElement: () => node('child' + serial++), querySelectorAll: () => []
   });
   const source = portable
     ? [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).join('\n')
-    : ['version.js', 'locales.js', 'app.js'].map(read).join('\n');
+    : ['version.js', 'locales.js', 'light.js', 'mirror.js', 'app.js'].map(read).join('\n');
   const context = {
-    document, window: node('window'), navigator: {wakeLock}, innerHeight: 800,
+    document, window: node('window'), navigator: {wakeLock, mediaDevices}, innerWidth: 400, innerHeight: 800,
     location: {search: ''}, Option: class {}, URLSearchParams, setTimeout() {}, clearTimeout() {}
   };
   if (!portable) context.localStorage = {
     getItem: key => store.get(key), setItem: (key, value) => store.set(key, value)
   };
   runInNewContext(source, context);
-  return {node, store, color: () => document.documentElement.style.backgroundColor};
+  const get = id => node('choices').children.find(item => String(item.dataset.k) === id || item.dataset.key === id) || node(id);
+  return {node: get, store, color: () => document.documentElement.style.backgroundColor};
 }
 
 test('color presets, peak white, low light and power restore', () => {
@@ -185,4 +186,79 @@ test('release a late wake lock and reacquire after returning to the light', asyn
   await pending;
   tap();
   assert.equal(releases,3);
+});
+
+test('v001 migration, palette, scenes, split editing and full favorites', () => {
+  const {node,store,color} = lightApp({saved: '{"level":40,"k":6500}'});
+  assert.equal(color(), '#666666');
+  node('peach').onclick();
+  assert.equal(node('brightness').value, 40);
+  node('scenes').onclick();
+  node('neon').onclick();
+  assert.equal(node('brightness').value, 83);
+  node('second').onclick();
+  node('mint').onclick();
+  node('rotate').onclick();
+  node('swap').onclick();
+  node('ratio').value = '65';
+  node('ratio').oninput();
+  node('ratio').onchange();
+  node('heart').onclick();
+  const saved = JSON.parse(store.get('webFillLight.favorites'))[0];
+  assert.deepEqual(saved, { a:'#c0f6e4', b:'#d7acff', level:83, split:'y', ratio:65 });
+  node('split').onclick();
+  node('favorites').onclick();
+  node('1').onclick();
+  assert.deepEqual(JSON.parse(store.get('webFillLight.light')),saved);
+  node('heart').onclick();
+  assert.equal(store.get('webFillLight.favorites'),'[]');
+});
+
+test('custom color, invalid input, horizontal drag and transient favorites', () => {
+  const {node,color} = lightApp({portable:true});
+  node('hex').onblur({target:{value:'0123AB'}});
+  assert.equal(color(),'#0123ab');
+  node('hex').onblur({target:{value:'invalid'}});
+  assert.equal(color(),'#0123ab');
+  node('heart').onclick();
+  assert.equal(node('notice').textContent,messages.en.temporary);
+  const e = {pointerId:1,isPrimary:true,button:0,clientX:150,clientY:50};
+  node('screen').onpointerdown(e);
+  node('screen').onpointermove({...e,clientX:60});
+  node('screen').onlostpointercapture(e);
+  assert.equal(color(),'#ffffff');
+});
+
+test('mirror never requests audio, releases late permission and stops on power off', async () => {
+  let grant, requests = 0, stopped = 0;
+  const mediaDevices = { getUserMedia(options) {
+    assert.equal(options.audio,false);
+    assert.equal(options.video.facingMode,'user');
+    requests++;
+    return new Promise(resolve => { grant = resolve; });
+  }};
+  const {node} = lightApp({mediaDevices});
+  node('preview').play = async () => {};
+  const stream = { getVideoTracks: () => [node('track')], getTracks: () => [{ stop() { stopped++; } }] };
+  assert.equal(requests,0);
+  let pending = node('camera').onclick();
+  await node('camera').onclick();
+  grant(stream);
+  await pending;
+  assert.equal(stopped,1);
+  pending = node('camera').onclick();
+  grant(stream);
+  await pending;
+  assert.equal(node('preview').srcObject,stream);
+  node('power').onclick();
+  assert.equal(stopped,2);
+  assert.equal(node('preview').srcObject,null);
+});
+
+test('denied mirror access leaves the light working', async () => {
+  const {node,color} = lightApp({mediaDevices:{async getUserMedia(){ throw Error('Denied'); }}});
+  await node('camera').onclick();
+  assert.equal(node('notice').textContent,messages.en.camError);
+  node('white').onclick();
+  assert.equal(color(),'#ffffff');
 });
