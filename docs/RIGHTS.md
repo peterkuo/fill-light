@@ -11,4 +11,8 @@
 
 執行時無廣告、第三方請求、相機、麥克風或追蹤。只在本機儲存語言、亮度及色溫。開發時用 Node.js 內建工具，外部驗收用 Playwright 與 Edge，均未打包。
 
-正式發布前仍需查核 webFillLight 名稱、同名 App、智慧局 TaiOne 設計字線索（02553111、02520391）、網站託管及新增服務條款。尚未進行商標檢索。若有疑義先暫停受影響的發布。
+## 首次發布查核（2026-12-18）
+
+- [智慧局商標檢索系統](https://cloud.tipo.gov.tw/S282/S282WV1/) 資料更新至 2026-12-17。以 webFillLight 查詢文字近似，檢視 60 筆結果，未見完全同名。這次初查不代表商標可註冊或排除所有混淆風險。
+- 依申請案號 114053136、114053138 核對「TaiOne設計字」註冊號 02553111（第 9、20 類）及 02520391（第 42 類），均顯示有效。另有 [TaiOne App](https://apps.apple.com/us/app/taione/id6809188935)。僅在作者資訊、寄語及授權中以純文字使用筆名。網站、儲存庫與安裝名稱皆為 webFillLight，未使用他人圖樣或暗示背書。
+- 核對 [GitHub Pages 使用限制](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) 與[訪客資料說明](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages)。本站提供免費靜態工具，無登入或交易，託管服務會為安全目的記錄 IP。未啟用額外分析服務。

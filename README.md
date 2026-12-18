@@ -1,6 +1,6 @@
 # webFillLight
 
-[Open the standalone file](offline.html) after downloading it, or [preview locally](http://127.0.0.1:4178/) using the instructions below. This project has no public URL yet.
+**[Open webFillLight](https://peterkuo.github.io/webFillLight/)**
 
 Use the screen of an iPhone, iPad, Android phone, Android tablet or computer as a soft light for video calls, portraits or small objects. Point the screen toward your subject. No camera, flash, account or network connection is needed for the light.
 
@@ -15,7 +15,7 @@ The sliders change pixel colors. For stronger light, turn up your device’s dis
 
 ## Home screen and offline use
 
-On a hosted copy, open the app in your browser and follow the steps for your device.
+Open [webFillLight](https://peterkuo.github.io/webFillLight/) in your browser and follow the steps for your device.
 
 - On **iPhone and iPad**, open Safari, tap **Share → Add to Home Screen → Add**.
 - On **Android phones and tablets**, open the Chrome **⋮** menu, choose **Install** or **Add to Home screen** and follow the prompts.
@@ -26,7 +26,7 @@ Open the home screen icon once while online to let the browser cache the files. 
 
 The globe menu lets you choose a language or return to **Automatic**. Automatic follows only your browser’s first language, falling back to English. A URL such as `?lang=zh-TW` overrides your choice for that visit.
 
-When local storage is available, the app saves the selected language, light level and color temperature on this device. Downloads include no saved settings. The app uses no analytics, third-party scripts or remote fonts.
+When local storage is available, the app saves the selected language, light level and color temperature on this device. Downloads include no saved settings. The app uses no analytics, third-party scripts or remote fonts. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) logs visitor IP addresses for security.
 
 ## Development
 
@@ -40,7 +40,9 @@ node tools/preview.mjs 4178
 
 Open [the local preview](http://127.0.0.1:4178/). Use a fresh port to avoid an older service worker during development. Run `node tools/icons.mjs` to regenerate the three PNG icons after changes to their drawing code. Rebuild and commit `offline.html` whenever the interface, scripts, translations, license or version change.
 
-For an authorized release, confirm the destination, configure `origin`, and run `node tools/publish.mjs` from a clean `main` branch. It determines the next version, rebuilds, tests, commits release files if needed, pushes and checks the remote commit. Verify Pages and the live download separately.
+GitHub Pages serves the root of `main` in [peterkuo/webFillLight](https://github.com/peterkuo/webFillLight). Keep the [sitemap](https://peterkuo.github.io/webFillLight/sitemap.xml) and alternate links in sync with the 18 languages and the automatic entry.
+
+For an authorized release, run `node tools/publish.mjs` from a clean `main` branch. It determines the next version, rebuilds, tests, commits release files if needed, pushes and checks the remote commit. Verify Pages and the live download separately.
 
 ## Author and license
 

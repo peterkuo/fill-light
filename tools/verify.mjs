@@ -21,6 +21,20 @@ test('18 languages, complete labels and primary language fallback', () => {
   assert.equal(detectLanguage([], 'fr-CA'),'fr');
 });
 
+test('Pages lists the automatic entry and each supported language exactly once', () => {
+  const base = 'https://peterkuo.github.io/webFillLight/';
+  const pairs = [['x-default', base], ...Object.keys(messages).map(code => [code, base + '?lang=' + code])];
+  const links = [...read('index.html').matchAll(/rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)];
+  assert.deepEqual(links.map(([, lang, href]) => [lang, href]), pairs);
+  const urls = [...read('sitemap.xml').matchAll(/<loc>([^<]+)<\/loc>/g)];
+  assert.deepEqual(urls.map(m => m[1]), pairs.map(([, href]) => href));
+  assert.ok(read('site.js').includes(base));
+  for (const t of Object.values(messages)) {
+    assert.ok(t.installApple.includes('Safari'));
+    assert.ok(t.installAndroid.includes('Chrome'));
+  }
+});
+
 test('one portable file with same version and full license', () => {
   const html = read('offline.html');
   assert.equal(html,offlineHTML(),'Rebuild with node tools/offline.mjs');
