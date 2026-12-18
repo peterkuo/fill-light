@@ -156,10 +156,47 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
 .divided #power { background: transparent; border-color: transparent }
 #mirror { position: fixed; z-index: 4; border-radius: 24px; background: #282725; overflow: hidden; touch-action: none; cursor: move; box-shadow: 0 5px 22px #0002, 0 0 0 1px #fff5 }
 #preview { width: 100%; height: 100%; object-fit: cover; transform: scaleX(-1); pointer-events: none }
-#mirror button { position: absolute; top: 2px; color: #fff; background: radial-gradient(circle, #171614ad 51%, transparent 54%) }
+#frame button { position: absolute; top: 2px; color: #fff; background: radial-gradient(circle, #171614ad 51%, transparent 54%) }
 #size { left: 2px }
 #size svg { width: 16px }
 #stop { right: 2px; font-size: 1.35rem }
+#mirror { display: flex; flex-direction: column; direction: ltr }
+#frame { flex: 1; position: relative; min-width: 0; min-height: 0 }
+#preview { display: block; position: absolute; inset: 0 }
+.capture {
+  display: flex; justify-content: center; align-items: center; gap: 4px;
+  flex: 0 0 52px; color: #fff9ef; cursor: default;
+}
+#mirror.sideways { flex-direction: row }
+.sideways .capture { flex-direction: column }
+#shutter { width: 44px; height: 44px; border: 2px solid currentColor }
+#shutter::before { content: ""; width: 32px; height: 32px; border-radius: 50%; background: currentColor }
+#shutter.counting::before { width: 18px; height: 18px; border-radius: 4px; background: #ff9d88 }
+.capture button:disabled { opacity: .5; cursor: default }
+.capture button:focus-visible { outline-offset: -4px }
+#seconds:empty { display: none }
+#timer { font-variant-numeric: tabular-nums; font-size: .875rem; font-weight: 600 }
+#countdown {
+  position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none;
+  font-size: clamp(32px, 7vmin, 64px); color: white; text-shadow: 0 1px 8px #000a;
+}
+#review { padding: 0 16px 16px; width: min(92vw, 30rem); max-height: 92vh; max-height: 92dvh }
+.review-head, .review-actions { display: flex; align-items: center; gap: 10px }
+.review-head { justify-content: space-between; padding: 6px 0 }
+#photo {
+  -webkit-touch-callout: default; -webkit-user-select: auto; user-select: auto;
+  display: block; margin-inline: auto; border-radius: 14px; max-width: 100%;
+  max-height: calc(90vh - 140px); max-height: calc(90dvh - 140px); object-fit: contain;
+}
+#dismiss { background: #ede6dc; font-size: 1.5rem }
+.review-actions { margin-top: 14px }
+.review-actions > * {
+  flex: 1; display: grid; place-items: center; text-align: center; min-height: 48px;
+  border-radius: 14px; padding: 6px; font-weight: 550; overflow-wrap: anywhere;
+}
+#retake { background: #ede6dc }
+#downloadPhoto { background: #302d29; color: white; text-decoration: none }
+#downloadPhoto:focus-visible { outline-color: #302d29 }
 #camera[aria-busy=true] { outline: 2px dashed currentColor }
 #camera[aria-pressed=true] { background: #354d41; color: white }
 @media (max-width: 540px) {

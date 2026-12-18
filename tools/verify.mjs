@@ -75,7 +75,7 @@ function lightApp({ saved, wakeLock, mediaDevices, portable = false } = {}) {
   const nodes = new Map();
   function node(id) {
     if (!nodes.has(id)) nodes.set(id, {
-      dataset: {}, classList: {toggle() {}}, style: {setProperty() {}},
+      dataset: {}, toggleAttribute(key, value) { this[key] = value; }, classList: {toggle() {}}, style: {setProperty() {}},
       options: [], add(option) { this.options.push(option); },
       addEventListener(type, fn) { this['on' + type] = fn; },
       setAttribute(key, value) { this[key] = value; },
@@ -261,4 +261,109 @@ test('denied mirror access leaves the light working', async () => {
   assert.equal(node('notice').textContent,messages.en.camError);
   node('white').onclick();
   assert.equal(color(),'#ffffff');
+});
+
+// Use a monotonic test clock to cover cancellation without waiting ten seconds.
+function cameraFixture() {
+  let now = 0;
+  let next = 0;
+  const timers = new Map();
+  const calls = [];
+  const nodes = new Map();
+  const node = id => {
+    if (!nodes.has(id)) nodes.set(id, {
+      classList: { toggle() {} }, setAttribute(k, v) { this[k] = v; },
+      removeAttribute(k) { delete this[k]; }, toggleAttribute() {}, addEventListener() {},
+      showModal() { this.open = true; }, close() { this.open = false; this.onclose(); }
+    });
+    return nodes.get(id);
+  };
+  const video = { srcObject: {}, readyState: 3, videoWidth: 1920, videoHeight: 1080,
+    getBoundingClientRect: () => ({width: 150, height: 180}), addEventListener() {} };
+  const canvas = {
+    getContext: () => ({
+      translate(...args) { calls.push(args); }, scale(...args) { calls.push(args); },
+      drawImage(...args) { calls.push(args); }
+    }),
+    toBlob(done, type) { assert.equal(type,'image/jpeg'); this.done = done; }
+  };
+  const env = {
+    document: { createElement(type) { assert.equal(type, 'canvas'); return canvas; } },
+    performance: { now: () => now }, window: { addEventListener() {} },
+    URL: {createObjectURL: () => 'blob:test', revokeObjectURL(url) { calls.push(url); }},
+    setTimeout(fn, ms) { timers.set(++next, {fn, at: now + ms}); return next; },
+    clearTimeout(id) { timers.delete(id); }
+  };
+  const factory = runInNewContext(read('mirror.js') + '\ncreateShutter', env);
+  const camera = factory(node, video, () => calls.push('stopped'), key => calls.push(key));
+  camera.translate(messages.en);
+  function advance(ms) {
+    now += ms;
+    for (const [id, task] of timers) if (task.at <= now) {
+      timers.delete(id);
+      task.fn();
+    }
+  }
+  return { camera, node, canvas, video, calls, advance, env };
+}
+
+test('shutter exports the centered mirror crop and disposes of the JPEG on close', () => {
+  const { node, canvas, video, calls } = cameraFixture();
+  node('shutter').onclick();
+  assert.deepEqual(calls, [[900, 0], [-1, 1], [video, 510, 0, 900, 1080, 0, 0, 900, 1080]]);
+  assert.equal(node('shutter').disabled, true);
+  canvas.done({});
+  assert.equal(node('review').open, true);
+  assert.equal(calls.at(-1),'stopped');
+  assert.equal(node('downloadPhoto').href, 'blob:test');
+  assert.match(node('downloadPhoto').download, /\.jpg$/);
+  node('dismiss').onclick();
+  assert.equal(node('photo').src, undefined);
+  assert.equal(node('downloadPhoto').href, undefined);
+  assert.equal(calls.at(-1), 'blob:test');
+});
+
+test('timer cycles through 3 s, 10 s and off, shutter cancels and late ticks capture once', () => {
+  const { node, canvas, advance, calls } = cameraFixture();
+  node('timer').onclick();
+  node('shutter').onclick();
+  assert.equal(node('countdown').textContent,'3');
+  advance(2100);
+  assert.equal(node('countdown').textContent,'1');
+  node('shutter').onclick();
+  advance(3000);
+  assert.equal(calls.length,0);
+  node('timer').onclick();
+  assert.equal(node('seconds').textContent,'10 s');
+  node('shutter').onclick();
+  advance(9999);
+  assert.equal(calls.length,0);
+  advance(50);
+  advance(10000);
+  assert.equal(calls.length,3);
+  canvas.done(null);
+  assert.equal(calls.at(-1),'photoError');
+  assert.equal(node('shutter').disabled,false);
+  node('timer').onclick();
+  assert.equal(node('seconds').textContent,'');
+});
+
+test('background, cancellation and late encodes cannot produce a surprise photo', () => {
+  const { camera, node, canvas, advance, calls, env } = cameraFixture();
+  node('timer').onclick();
+  node('shutter').onclick();
+  env.document.hidden = true;
+  advance(3100);
+  assert.equal(calls.length, 0);
+  env.document.hidden = false;
+  node('shutter').onclick();
+  camera.cancel();
+  advance(4000);
+  assert.equal(calls.length, 0);
+  node('shutter').onclick();
+  advance(3000);
+  camera.cancel();
+  canvas.done({});
+  assert.equal(node('review').open, undefined);
+  assert.equal(node('photo').src, undefined);
 });

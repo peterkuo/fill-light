@@ -17,9 +17,13 @@ Use the screen of an iPhone, iPad, Android phone, Android tablet or computer as 
 
 The sliders change pixel colors. For stronger light, turn up your device’s display brightness. Kelvin values are approximate. Display settings and ambient light affect the result. Keep the app visible. With controls hidden, it requests a screen wake lock. Your browser or power settings may still let the display sleep.
 
-## Selfie mirror
+## Selfie mirror and photos
 
 Tap the camera icon to request a local video preview. The browser chooses the camera, with the front camera preferred. Drag the mirrored view, use its arrow button to cycle through sizes, or tap × to stop it. Hiding the controls leaves the mirror visible. Turning off the light or leaving the page stops the camera. If permission is denied, check browser permissions on the HTTPS site. Local files and in-app viewers may restrict camera access.
+
+Tap the white shutter for an immediate photo. Tap the timer beside it to cycle through **3 seconds**, **10 seconds** and **off**. Tap the shutter to start the countdown. Tap it again to cancel. Switching apps or turning the light off also cancels the countdown.
+
+The camera stops when the photo is ready. Choose **Retake** to reopen the mirror with the same timer, **Save photo** to download a JPEG, or **×** to discard the preview. The photo matches the mirrored framing without the buttons or countdown. Resolution depends on the camera stream and crop. Your browser may save the file to Downloads. On supported devices you can also press and hold the photo for saving options.
 
 ## Home screen and offline use
 
@@ -34,7 +38,7 @@ Open the home screen icon once while online to let the browser cache the files. 
 
 The globe menu lets you choose a language or return to **Automatic**. Automatic follows only your browser’s first language, falling back to English. A URL such as `?lang=zh-TW` overrides your choice for that visit.
 
-The mirror never requests audio, records video or uploads images. When local storage is available, the app saves language, lighting settings and favorites on this device. Without storage, favorites last only for the current page session. Downloads include no saved settings. The app uses no analytics, third-party scripts or remote fonts. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) logs visitor IP addresses for security.
+The mirror never requests audio, records video or uploads images. Photos stay in memory for review until you close the preview or retake the photo. Only photos you choose to save are kept. When local storage is available, the app saves language, lighting settings and favorites on this device. Without storage, favorites last only for the current page session. The offline HTML includes no saved settings or photos. The app uses no analytics, third-party scripts or remote fonts. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) logs visitor IP addresses for security.
 
 ## Development
 
@@ -43,10 +47,10 @@ Use Node.js 22.15+ or 24+ and Git. From the project root, run
 ```sh
 node tools/offline.mjs
 node --test tools/verify.mjs
-node tools/preview.mjs 4182
+node tools/preview.mjs 4185
 ```
 
-Open [the local preview](http://127.0.0.1:4182/). Use a fresh port to avoid an older service worker during development. Run `node tools/icons.mjs` to regenerate the three PNG icons after changes to their drawing code. Rebuild and commit `offline.html` whenever the interface, scripts, translations, license or version change.
+Open [the local preview](http://127.0.0.1:4185/). Use a fresh port to avoid an older service worker during development. Run `node tools/icons.mjs` to regenerate the three PNG icons after changes to their drawing code. Rebuild and commit `offline.html` whenever the interface, scripts, translations, license or version change.
 
 GitHub Pages serves the root of `main` in [peterkuo/webFillLight](https://github.com/peterkuo/webFillLight). Keep the [sitemap](https://peterkuo.github.io/webFillLight/sitemap.xml) and alternate links in sync with the 18 languages and the automatic entry.
 

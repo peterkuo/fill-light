@@ -76,11 +76,23 @@
       </span>
     </button>
     <div id="mirror" hidden>
-      <video id="preview" muted autoplay playsinline disablepictureinpicture aria-label="Selfie mirror"></video>
-      <button id="size" aria-label="Resize">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M4 14v6h6M4 20 20 4"/></svg>
-      </button>
-      <button id="stop" aria-label="Close">×</button>
+      <div id="frame">
+        <video id="preview" muted autoplay playsinline disablepictureinpicture aria-label="Selfie mirror"></video>
+        <button id="size" aria-label="Resize">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M4 14v6h6M4 20 20 4"/></svg>
+        </button>
+        <button id="stop" aria-label="Close">×</button>
+        <output id="countdown" role="status" aria-live="assertive" hidden></output>
+      </div>
+      <div class="capture" dir="ltr">
+        <button id="timer" aria-label="Self-timer">
+          <svg id="clock" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M10 2h4M12 5V2M18 7l2-2M12 13l3-4"/><circle cx="12" cy="13" r="8"/>
+          </svg>
+          <span id="seconds"></span>
+        </button>
+        <button id="shutter" aria-label="Take photo" disabled></button>
+      </div>
     </div>
     <div id="dock">
       <div id="mix" dir="ltr" hidden>
@@ -160,6 +172,17 @@
       <p data-text="author"></p>
       <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
     </footer>
+  </dialog>
+  <dialog id="review" aria-labelledby="photoTitle">
+    <div class="review-head">
+      <h2 id="photoTitle" data-text="photo">Photo</h2>
+      <button id="dismiss" aria-label="Close">×</button>
+    </div>
+    <img id="photo" alt="Photo">
+    <div class="review-actions">
+      <button id="retake" data-text="retake">Retake</button>
+      <a id="downloadPhoto" data-text="savePhoto" download>Save photo</a>
+    </div>
   </dialog>
 </body>
 </html>

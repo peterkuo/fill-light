@@ -1,11 +1,146 @@
 'use strict';
 
+// Match the centered object-fit: cover preview without copying its controls.
+// Use source pixels rather than upscaling the little on-screen mirror.
+function selfieFrame(video) {
+  const { videoWidth: w, videoHeight: h } = video;
+  const { width, height } = video.getBoundingClientRect();
+  if (!w || !h || !width || !height || video.readyState < 2) throw Error('No camera frame');
+  const scale = Math.min(w / width, h / height);
+  const canvas = document.createElement('canvas');
+  const cw = canvas.width = Math.round(width * scale);
+  const ch = canvas.height = Math.round(height * scale);
+  const ctx = canvas.getContext('2d');
+  ctx.translate(cw, 0);
+  ctx.scale(-1, 1);
+  ctx.drawImage(video, (w - cw) / 2, (h - ch) / 2, cw, ch, 0, 0, cw, ch);
+  return canvas;
+}
+
+function createShutter(el, video, closeCamera, message) {
+  const timer = el('timer');
+  const shutter = el('shutter');
+  const counter = el('countdown');
+  const review = el('review');
+  const photo = el('photo');
+  const download = el('downloadPhoto');
+  let labels;
+  let delay = 0;
+  let timeout;
+  let deadline = 0;
+  let busy = false;
+  let ticket = 0;
+  let url;
+
+  function render() {
+    if (!labels) return;
+    const seconds = delay ? delay + ' s' : '';
+    el('seconds').textContent = seconds;
+    el('clock').toggleAttribute('hidden', !!delay);
+    timer.disabled = busy || !!deadline;
+    timer.title = labels.timer + ' · ' + (seconds || labels.now);
+    timer.setAttribute('aria-label', timer.title);
+    shutter.title = deadline ? labels.cancel : labels.shoot;
+    shutter.setAttribute('aria-label', shutter.title);
+    shutter.classList.toggle('counting', !!deadline);
+    shutter.disabled = busy || video.readyState < 2 || !video.srcObject;
+    counter.hidden = !deadline;
+    if (!deadline) counter.textContent = '';
+  }
+  function cancel() {
+    ticket++;
+    clearTimeout(timeout);
+    deadline = 0;
+    busy = false;
+    render();
+  }
+  function clearPhoto() {
+    if (!url) return;
+    photo.removeAttribute('src');
+    download.removeAttribute('href');
+    URL.revokeObjectURL(url);
+    url = null;
+  }
+  function fail() {
+    cancel();
+    message('photoError');
+  }
+  function capture() {
+    if (document.hidden || !video.srcObject) { cancel(); return; }
+    const id = ++ticket;
+    busy = true;
+    deadline = 0;
+    render();
+    try {
+      selfieFrame(video).toBlob(blob => {
+        if (id !== ticket || document.hidden) return;
+        if (!blob) { fail(); return; }
+        try {
+          clearPhoto();
+          url = URL.createObjectURL(blob);
+          photo.setAttribute('src', url);
+          download.setAttribute('href', url);
+          download.download = 'webFillLight-' + Date.now() + '.jpg';
+          review.showModal();
+          closeCamera();
+        } catch {
+          clearPhoto();
+          fail();
+        }
+      }, 'image/jpeg', .95);
+    } catch { fail(); }
+  }
+  function tick() {
+    if (!deadline || document.hidden) { cancel(); return; }
+    const left = deadline - performance.now();
+    if (left <= 0) { capture(); return; }
+    const seconds = Math.ceil(left / 1000);
+    counter.textContent = String(seconds);
+    timeout = setTimeout(tick, Math.max(1, left - (seconds - 1) * 1000));
+  }
+  timer.onclick = () => {
+    delay = delay === 0 ? 3 : delay === 3 ? 10 : 0;
+    render();
+  };
+  shutter.onclick = () => {
+    if (deadline) { cancel(); return; }
+    if (busy || shutter.disabled || document.hidden) return;
+    if (!delay) { capture(); return; }
+    deadline = performance.now() + delay * 1000;
+    render();
+    tick();
+  };
+  video.addEventListener('loadeddata', render);
+  video.addEventListener('playing', render);
+  video.addEventListener('emptied', cancel);
+  review.onclose = clearPhoto;
+  el('dismiss').onclick = () => review.close();
+  el('retake').onclick = () => {
+    review.close();
+    el('camera').click();
+  };
+  window.addEventListener('pagehide', () => {
+    if (review.open) review.close();
+    clearPhoto();
+  });
+  return {
+    cancel,
+    render,
+    translate(t) {
+      labels = t;
+      photo.alt = t.photo;
+      render();
+    }
+  };
+}
+
 // The camera is opt-in. An outstanding permission request can resolve after
 // the user has already switched apps, cancelled, or turned off the light.
 function createMirror(el, message) {
   const box = el('mirror');
   const video = el('preview');
   const button = el('camera');
+  const capture = createShutter(el, video, stop, message);
   let generation = 0;
   let stream = null;
   let active = false;
@@ -21,6 +156,7 @@ function createMirror(el, message) {
     button.removeAttribute('aria-busy');
     box.hidden = true;
     video.srcObject = null;
+    capture.cancel();
     if (stream) stream.getTracks().forEach(track => track.stop());
     stream = null;
   }
@@ -30,12 +166,15 @@ function createMirror(el, message) {
     const area = el('screen').getBoundingClientRect();
     const gap = 6;
     const w = Math.max(96, area.width - 2 * gap);
-    const h = Math.max(72, area.height - 2 * gap);
-    const extent = Math.min(w, h);
-    const width = Math.min(w, [Math.min(160, extent * .48), extent * .7, extent * .92][size]);
-    const bw = Math.max(96, width);
-    const bh = Math.min(h, bw * 1.15);
-    const dx = w - bw, dy = h - bh;
+    const available = Math.max(96, area.height - 2 * gap);
+    const sideways = available < 156 && w >= 148;
+    box.classList.toggle('sideways', sideways);
+    const h = sideways ? available : available - 52;
+    const extent = Math.min(w - (sideways ? 52 : 0), h);
+    const width = Math.max(96, [Math.min(160, extent * .48), extent * .7, extent * .92][size]);
+    const bw = width + (sideways ? 52 : 0);
+    const bh = Math.min(h, width * 1.15) + (sideways ? 0 : 52);
+    const dx = w - bw, dy = available - bh;
     box.style.width = bw + 'px';
     box.style.height = bh + 'px';
     box.style.left = area.left + gap + dx * x + 'px';
@@ -58,7 +197,7 @@ function createMirror(el, message) {
   el('size').onclick = () => { size = (size + 1) % 3; place(); };
   el('stop').onclick = stop;
   // Some mobile browsers suppress a quick tap immediately after moving the mirror.
-  for (const control of [el('size'), el('stop')]) {
+  for (const control of [el('size'), el('stop'), el('timer'), el('shutter')]) {
     control.addEventListener('touchend', event => {
       if (!event.cancelable || event.touches.length || event.changedTouches.length !== 1) return;
       const finger = event.changedTouches[0];
@@ -75,7 +214,7 @@ function createMirror(el, message) {
     button.setAttribute('aria-busy', 'true');
     try {
       const incoming = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
+        video: { facingMode: 'user', width: { ideal: 1920 }, height: { ideal: 1440 } },
         audio: false
       });
       if (generation !== id || document.hidden) {
@@ -93,12 +232,15 @@ function createMirror(el, message) {
       box.hidden = false;
       place();
       await video.play();
-      if (id === generation) button.removeAttribute('aria-busy');
+      if (id === generation) {
+        button.removeAttribute('aria-busy');
+        capture.render();
+      }
     } catch {
       if (id === generation) { stop(); message('camError'); }
     }
   };
   document.addEventListener('visibilitychange', () => { if (document.hidden) stop(); });
   window.addEventListener('pagehide', stop);
-  return { stop, place };
+  return { stop, place, cancel: capture.cancel, translate: capture.translate };
 }

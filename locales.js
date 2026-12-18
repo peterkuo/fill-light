@@ -60,7 +60,15 @@ const messages = {
     "hexError": "Enter 6 hex digits, e.g. FFCC88.",
     "camError": "Camera unavailable. Check camera access or open the HTTPS site.",
     "controls": "Swipe sideways to switch lights. Scenes set color and brightness. Tap the split icon, select A or B, then choose a color. Drag the divider or slider. The heart saves or removes the entire setup.",
-    "privacy": "Tap the camera for a movable mirror. No recording or upload. Closing it, switching away or turning off the light stops the camera."
+    "privacy": "Tap the camera for a movable mirror. Tap the white shutter to take a mirrored photo. The timer cycles through 3 s, 10 s and off. Tap the shutter again to cancel. Save the photo or retake it. Photos stay on your device. The camera stops after capture, on close, in the background or when the light is off.",
+    "timer": "Self-timer",
+    "now": "Off",
+    "shoot": "Take photo",
+    "cancel": "Cancel timer",
+    "photo": "Photo",
+    "retake": "Retake",
+    "savePhoto": "Save photo",
+    "photoError": "Couldn’t take a photo. Try again."
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -121,7 +129,15 @@ const messages = {
     "hexError": "請輸入六位十六進位色碼，例如 FFCC88。",
     "camError": "無法開啟自拍鏡。請確認相機權限，或用瀏覽器開啟 HTTPS 網站。",
     "controls": "左右滑動換光色。場景會一起調整光色與亮度。點分屏圖示，選 A 或 B 再挑顏色，拖曳分界或滑桿調整比例。點愛心可收藏或移除整套配光。",
-    "privacy": "點相機開啟自拍鏡，可拖曳移動。影像不錄製、不上傳。關閉自拍鏡、切到背景或關燈都會停止相機。"
+    "privacy": "點相機開啟可拖曳的自拍鏡。白色快門會拍下鏡中畫面。點計時器可切換 3 秒、10 秒或關閉，倒數中再按快門就能取消。拍完可儲存或重拍。照片不會上傳。拍完、關閉自拍鏡、切到背景或關燈都會停止相機。",
+    "timer": "自拍倒數",
+    "now": "關閉",
+    "shoot": "拍照",
+    "cancel": "取消倒數",
+    "photo": "照片",
+    "retake": "重拍",
+    "savePhoto": "儲存照片",
+    "photoError": "拍照失敗，請再試一次。"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -182,7 +198,15 @@ const messages = {
     "hexError": "请输入六位十六进制色码，如 FFCC88。",
     "camError": "相机不可用。请检查相机权限或打开 HTTPS 网站。",
     "controls": "左右滑动切换灯光。场景会同时调整颜色和亮度。点分屏图标，选择 A 或 B 后选色，拖动分界线或滑块调整比例。爱心可收藏或移除整套配置。",
-    "privacy": "点相机打开可拖动的自拍镜。影像不会录制或上传。关闭自拍镜、切到后台或关灯时会停止相机。"
+    "privacy": "轻点相机打开可拖动的自拍镜。按白色快门拍下镜像画面。点计时器切换 3 秒、10 秒或关闭。倒计时中再按快门即可取消。拍完可保存或重拍。照片不会上传。拍完、关闭自拍镜、切换到后台或关灯都会停止相机。",
+    "timer": "自拍倒计时",
+    "now": "关闭",
+    "shoot": "拍照",
+    "cancel": "取消倒计时",
+    "photo": "照片",
+    "retake": "重拍",
+    "savePhoto": "保存照片",
+    "photoError": "拍照失败，请重试。"
   },
   "ja": {
     "name": "日本語",
@@ -243,7 +267,15 @@ const messages = {
     "hexError": "FFCC88 のように16進数6桁で入力してください。",
     "camError": "カメラが使えません。権限を確認するか HTTPS サイトを開いてください。",
     "controls": "左右にスワイプして光を変更。シーンで色と明るさを設定します。分割アイコンをタップし、A か B を選んで色を指定します。境界線かスライダーで比率を調整。ハートで設定を保存・削除します。",
-    "privacy": "カメラをタップして移動できる鏡を表示します。録画や送信は行いません。鏡を閉じるか、別の画面に移るか、消灯するとカメラが停止します。"
+    "privacy": "カメラをタップすると移動できる鏡が開きます。白いシャッターで鏡に映ったまま撮影。タイマーは3秒、10秒、オフの順に切り替わります。再度シャッターを押すと中止できます。撮影後は保存または撮り直しができます。写真は送信されません。撮影後、鏡を閉じたとき、別のアプリに移ったとき、消灯時にカメラが停止します。",
+    "timer": "セルフタイマー",
+    "now": "オフ",
+    "shoot": "撮影",
+    "cancel": "タイマーを解除",
+    "photo": "写真",
+    "retake": "撮り直す",
+    "savePhoto": "写真を保存",
+    "photoError": "撮影できませんでした。もう一度お試しください。"
   },
   "ko": {
     "name": "한국어",
@@ -304,7 +336,15 @@ const messages = {
     "hexError": "FFCC88과 같이 16진수 6자리를 입력하세요.",
     "camError": "카메라를 사용할 수 없습니다. 권한을 확인하거나 HTTPS 사이트를 여세요.",
     "controls": "좌우로 밀어 조명을 바꿉니다. 장면은 색과 밝기를 함께 설정합니다. 분할 아이콘을 탭하고 A 또는 B를 선택해 색을 지정하세요. 경계나 슬라이더로 비율을 조절하세요. 하트로 전체 설정을 저장하거나 삭제합니다.",
-    "privacy": "카메라를 누르면 이동 가능한 거울이 열립니다. 녹화하거나 업로드하지 않습니다. 거울을 닫거나 앱을 전환하거나 조명을 끄면 카메라가 정지합니다."
+    "privacy": "카메라를 탭하면 이동 가능한 거울이 열립니다. 흰색 셔터로 거울에 보이는 대로 촬영합니다. 타이머는 3초, 10초, 꺼짐 순으로 바뀝니다. 셔터를 다시 누르면 취소됩니다. 사진을 저장하거나 다시 찍을 수 있습니다. 사진은 업로드되지 않습니다. 촬영 후, 거울을 닫거나 앱을 전환하거나 조명을 끄면 카메라가 정지합니다.",
+    "timer": "셀프타이머",
+    "now": "꺼짐",
+    "shoot": "사진 촬영",
+    "cancel": "타이머 취소",
+    "photo": "사진",
+    "retake": "다시 찍기",
+    "savePhoto": "사진 저장",
+    "photoError": "촬영하지 못했습니다. 다시 시도하세요."
   },
   "es": {
     "name": "Español",
@@ -365,7 +405,15 @@ const messages = {
     "hexError": "Usa seis dígitos hexadecimales, como FFCC88.",
     "camError": "Cámara no disponible. Revisa los permisos o abre el sitio HTTPS.",
     "controls": "Desliza a los lados para cambiar la luz. Las escenas ajustan color y brillo. Toca el icono de división, elige A o B y un color. Arrastra el divisor o la barra. El corazón guarda o elimina el ajuste completo.",
-    "privacy": "Toca la cámara para abrir un espejo móvil. No se graba ni se sube vídeo. La cámara se detiene al cerrar el espejo, cambiar de aplicación o apagar la luz."
+    "privacy": "Toca la cámara para abrir un espejo móvil. El botón blanco captura la imagen reflejada. El temporizador alterna entre 3 s, 10 s y apagado. Pulsa de nuevo para cancelar. Guarda la foto o repítela. No se suben fotos. La cámara se detiene al disparar, cerrar el espejo, cambiar de app o apagar la luz.",
+    "timer": "Temporizador",
+    "now": "Desactivado",
+    "shoot": "Tomar foto",
+    "cancel": "Cancelar temporizador",
+    "photo": "Foto",
+    "retake": "Repetir",
+    "savePhoto": "Guardar foto",
+    "photoError": "No se pudo tomar la foto. Inténtalo de nuevo."
   },
   "pt": {
     "name": "Português",
@@ -426,7 +474,15 @@ const messages = {
     "hexError": "Use seis dígitos hexadecimais, como FFCC88.",
     "camError": "Câmera indisponível. Confira as permissões ou abra o site HTTPS.",
     "controls": "Deslize para os lados para trocar a luz. As cenas ajustam cor e brilho. Toque no ícone de divisão, escolha A ou B e uma cor. Arraste a divisão ou o controle. O coração salva ou remove o ajuste completo.",
-    "privacy": "Toque na câmera para abrir um espelho móvel. Não há gravação nem envio de vídeo. A câmera para ao fechar o espelho, trocar de app ou desligar a luz."
+    "privacy": "Toque na câmera para abrir um espelho móvel. O botão branco captura a imagem espelhada. O temporizador alterna entre 3 s, 10 s e desligado. Toque novamente no botão para cancelar. Salve ou tire outra foto. Nenhuma foto é enviada. A câmera para ao fotografar, fechar o espelho, mudar de app ou apagar a luz.",
+    "timer": "Temporizador",
+    "now": "Desligado",
+    "shoot": "Tirar foto",
+    "cancel": "Cancelar temporizador",
+    "photo": "Foto",
+    "retake": "Tirar outra",
+    "savePhoto": "Salvar foto",
+    "photoError": "Não foi possível tirar a foto. Tente novamente."
   },
   "fr": {
     "name": "Français",
@@ -487,7 +543,15 @@ const messages = {
     "hexError": "Entrez six chiffres hexadécimaux, par exemple FFCC88.",
     "camError": "Caméra indisponible. Vérifiez les autorisations ou ouvrez le site HTTPS.",
     "controls": "Balayez horizontalement pour changer de lumière. Les scènes règlent la couleur et la luminosité. Touchez la séparation, choisissez A ou B puis une couleur. Faites glisser la limite ou le curseur. Le cœur ajoute ou retire le réglage complet.",
-    "privacy": "Touchez la caméra pour ouvrir le miroir mobile. Aucune vidéo enregistrée ou envoyée. La caméra s’arrête en fermant le miroir, en changeant d’application ou en éteignant la lumière."
+    "privacy": "Touchez la caméra pour ouvrir un miroir mobile. Le bouton blanc capture l’image en miroir. Le retardateur passe de 3 s à 10 s puis se désactive. Appuyez à nouveau sur le déclencheur pour annuler. Enregistrez ou reprenez la photo. Aucun envoi. La caméra s’arrête après la prise, à la fermeture du miroir, en arrière-plan ou à l’extinction de la lumière.",
+    "timer": "Retardateur",
+    "now": "Désactivé",
+    "shoot": "Prendre une photo",
+    "cancel": "Annuler le retardateur",
+    "photo": "Photo",
+    "retake": "Reprendre",
+    "savePhoto": "Enregistrer la photo",
+    "photoError": "Échec de la prise de vue. Réessayez."
   },
   "de": {
     "name": "Deutsch",
@@ -548,7 +612,15 @@ const messages = {
     "hexError": "Sechs Hex-Ziffern eingeben, etwa FFCC88.",
     "camError": "Kamera nicht verfügbar. Prüfe die Berechtigung oder öffne die HTTPS-Seite.",
     "controls": "Seitlich wischen wechselt das Licht. Szenen ändern Farbe und Helligkeit. Tippe auf Teilen, wähle A oder B und eine Farbe. Ziehe die Trennlinie oder den Regler. Das Herz speichert oder entfernt die gesamte Einstellung.",
-    "privacy": "Tippe auf die Kamera für einen beweglichen Spiegel. Keine Aufnahme oder Übertragung. Beim Schließen des Spiegels, App-Wechsel oder Ausschalten des Lichts stoppt die Kamera."
+    "privacy": "Tippe auf die Kamera für einen beweglichen Spiegel. Der weiße Auslöser nimmt das Spiegelbild auf. Der Timer wechselt zwischen 3 s, 10 s und Aus. Erneut auslösen zum Abbrechen. Speichere das Foto oder wiederhole die Aufnahme. Kein Upload. Die Kamera stoppt nach der Aufnahme, beim Schließen, im Hintergrund oder wenn das Licht ausgeht.",
+    "timer": "Selbstauslöser",
+    "now": "Aus",
+    "shoot": "Foto aufnehmen",
+    "cancel": "Timer abbrechen",
+    "photo": "Foto",
+    "retake": "Wiederholen",
+    "savePhoto": "Foto speichern",
+    "photoError": "Aufnahme fehlgeschlagen. Versuche es erneut."
   },
   "it": {
     "name": "Italiano",
@@ -609,7 +681,15 @@ const messages = {
     "hexError": "Inserisci sei cifre esadecimali, ad esempio FFCC88.",
     "camError": "Fotocamera non disponibile. Verifica i permessi o apri il sito HTTPS.",
     "controls": "Scorri di lato per cambiare luce. Le scene regolano colore e luminosità. Tocca la divisione, scegli A o B e un colore. Trascina il divisore o il cursore. Il cuore salva o rimuove tutte le impostazioni della luce.",
-    "privacy": "Tocca la fotocamera per lo specchio mobile. Nessuna registrazione o invio di video. La fotocamera si ferma chiudendo lo specchio, cambiando app o spegnendo la luce."
+    "privacy": "Tocca la fotocamera per lo specchio mobile. Il pulsante bianco cattura l’immagine riflessa. Il timer passa da 3 s a 10 s e poi si disattiva. Premi di nuovo il pulsante per annullare. Salva la foto o ripeti lo scatto. Nessun caricamento. La fotocamera si arresta dopo lo scatto, alla chiusura, in background o spegnendo la luce.",
+    "timer": "Autoscatto",
+    "now": "Disattivato",
+    "shoot": "Scatta foto",
+    "cancel": "Annulla timer",
+    "photo": "Foto",
+    "retake": "Ripeti",
+    "savePhoto": "Salva foto",
+    "photoError": "Scatto non riuscito. Riprova."
   },
   "ru": {
     "name": "Русский",
@@ -670,7 +750,15 @@ const messages = {
     "hexError": "Введите шесть цифр HEX, например FFCC88.",
     "camError": "Камера недоступна. Проверьте разрешения или откройте сайт HTTPS.",
     "controls": "Проведите вбок, чтобы сменить свет. Сцены задают цвет и яркость. Нажмите значок разделения, выберите A или B и цвет. Перетащите границу или ползунок. Сердце сохраняет или удаляет всю настройку.",
-    "privacy": "Нажмите камеру для перемещаемого зеркала. Видео не записывается и не передаётся. Закрытие зеркала, смена приложения или выключение света отключает камеру."
+    "privacy": "Нажмите на камеру для подвижного зеркала. Белая кнопка снимает зеркальное изображение. Таймер переключается между 3 с, 10 с и выключением. Повторное нажатие на спуск отменяет отсчёт. Сохраните фото или переснимите. Фото не отправляются. Камера выключается после снимка, при закрытии зеркала, в фоне или при выключении света.",
+    "timer": "Автоспуск",
+    "now": "Выкл.",
+    "shoot": "Снять фото",
+    "cancel": "Отменить отсчёт",
+    "photo": "Фото",
+    "retake": "Переснять",
+    "savePhoto": "Сохранить фото",
+    "photoError": "Не удалось сделать снимок. Повторите попытку."
   },
   "tr": {
     "name": "Türkçe",
@@ -731,7 +819,15 @@ const messages = {
     "hexError": "FFCC88 gibi altı onaltılık basamak girin.",
     "camError": "Kamera kullanılamıyor. İzinleri kontrol edin veya HTTPS sitesini açın.",
     "controls": "Işığı değiştirmek için yana kaydırın. Sahneler renk ve parlaklığı ayarlar. Bölme simgesine dokunun, A veya B ve bir renk seçin. Sınırı veya sürgüyü kaydırın. Kalp tüm ayarı kaydeder veya kaldırır.",
-    "privacy": "Hareketli ayna için kameraya dokunun. Görüntü kaydedilmez veya gönderilmez. Aynayı kapatmak, uygulama değiştirmek veya ışığı kapatmak kamerayı durdurur."
+    "privacy": "Hareketli ayna için kameraya dokunun. Beyaz düğme aynadaki görüntüyü çeker. Zamanlayıcı 3 sn, 10 sn ve kapalı arasında geçiş yapar. İptal için deklanşöre tekrar basın. Fotoğrafı kaydedin veya yeniden çekin. Fotoğraf yüklenmez. Kamera çekimden sonra, ayna kapandığında, arka planda veya ışık kapatıldığında durur.",
+    "timer": "Zamanlayıcı",
+    "now": "Kapalı",
+    "shoot": "Fotoğraf çek",
+    "cancel": "Zamanlayıcıyı iptal et",
+    "photo": "Fotoğraf",
+    "retake": "Tekrar çek",
+    "savePhoto": "Fotoğrafı kaydet",
+    "photoError": "Fotoğraf çekilemedi. Tekrar deneyin."
   },
   "ar": {
     "name": "العربية",
@@ -792,7 +888,15 @@ const messages = {
     "hexError": "أدخل ست خانات سداسية عشرية مثل FFCC88.",
     "camError": "الكاميرا غير متاحة. تحقق من الإذن أو افتح موقع HTTPS.",
     "controls": "اسحب أفقيًا لتغيير الضوء. تضبط المشاهد اللون والسطوع. المس رمز التقسيم واختر A أو B ثم اللون. اسحب الفاصل أو شريط التمرير. يحفظ القلب الإعداد بالكامل أو يزيله.",
-    "privacy": "المس الكاميرا لفتح مرآة قابلة للتحريك. لا يتم تسجيل الفيديو أو رفعه. تتوقف الكاميرا عند إغلاق المرآة أو تبديل التطبيق أو إطفاء الضوء."
+    "privacy": "المس الكاميرا لفتح مرآة متحركة. يلتقط الزر الأبيض صورة معكوسة. يتنقل المؤقت بين ٣ ثوانٍ و١٠ ثوانٍ والإيقاف. اضغط زر التصوير مجددًا للإلغاء. احفظ الصورة أو أعد التقاطها. لا تُرفع الصور. تتوقف الكاميرا بعد التصوير أو عند الإغلاق أو الانتقال للخلفية أو إطفاء الضوء.",
+    "timer": "مؤقت التصوير",
+    "now": "إيقاف",
+    "shoot": "التقاط صورة",
+    "cancel": "إلغاء المؤقت",
+    "photo": "الصورة",
+    "retake": "إعادة التصوير",
+    "savePhoto": "حفظ الصورة",
+    "photoError": "تعذر التقاط الصورة. حاول مجددًا."
   },
   "hi": {
     "name": "हिन्दी",
@@ -853,7 +957,15 @@ const messages = {
     "hexError": "छह हेक्स अंक डालें, जैसे FFCC88।",
     "camError": "कैमरा उपलब्ध नहीं है। अनुमति जाँचें या HTTPS साइट खोलें।",
     "controls": "रोशनी बदलने के लिए दाएँ या बाएँ स्वाइप करें। दृश्य रंग और चमक तय करते हैं। विभाजन पर टैप करें, A या B और फिर रंग चुनें। रेखा या स्लाइडर खींचें। दिल पूरी सेटिंग सहेजता या हटाता है।",
-    "privacy": "चलने वाला आईना खोलने के लिए कैमरे पर टैप करें। कोई रिकॉर्डिंग या अपलोड नहीं होता। आईना बंद करने, ऐप बदलने या बत्ती बुझाने पर कैमरा बंद हो जाता है।"
+    "privacy": "कैमरे पर टैप करके चलने वाला आईना खोलें। सफ़ेद बटन से आईने जैसी फ़ोटो लें। टाइमर 3 सेकंड, 10 सेकंड और बंद के बीच बदलता है। रद्द करने के लिए शटर फिर दबाएँ। फ़ोटो सहेजें या फिर लें। फ़ोटो अपलोड नहीं होती। फ़ोटो लेने, आईना बंद करने, ऐप बदलने या बत्ती बुझाने पर कैमरा बंद होता है।",
+    "timer": "सेल्फ़ टाइमर",
+    "now": "बंद",
+    "shoot": "फ़ोटो लें",
+    "cancel": "टाइमर रद्द करें",
+    "photo": "फ़ोटो",
+    "retake": "फिर लें",
+    "savePhoto": "फ़ोटो सहेजें",
+    "photoError": "फ़ोटो नहीं ली जा सकी। फिर कोशिश करें।"
   },
   "bn": {
     "name": "বাংলা",
@@ -914,7 +1026,15 @@ const messages = {
     "hexError": "ছয়টি হেক্স সংখ্যা লিখুন, যেমন FFCC88।",
     "camError": "ক্যামেরা পাওয়া যাচ্ছে না। অনুমতি দেখুন বা HTTPS সাইট খুলুন।",
     "controls": "আলো বদলাতে পাশে সোয়াইপ করুন। দৃশ্য রং ও উজ্জ্বলতা ঠিক করে। বিভাজনে ট্যাপ করে A বা B এবং রং বাছুন। সীমানা বা স্লাইডার টানুন। হৃদয় চিহ্ন দিয়ে পুরো সেটিং রাখুন বা সরান।",
-    "privacy": "সরানো যায় এমন আয়না খুলতে ক্যামেরায় ট্যাপ করুন। ভিডিও রেকর্ড বা আপলোড হয় না। আয়না বন্ধ করলে, অ্যাপ বদলালে বা আলো নেভালে ক্যামেরা বন্ধ হয়।"
+    "privacy": "ক্যামেরায় ট্যাপ করে সরানো যায় এমন আয়না খুলুন। সাদা বোতামে আয়নার মতো ছবি তুলুন। টাইমার ৩ সেকেন্ড, ১০ সেকেন্ড ও বন্ধের মধ্যে বদলায়। বাতিল করতে শাটার আবার চাপুন। ছবি রাখুন বা আবার তুলুন। ছবি আপলোড হয় না। ছবি তোলার পর, আয়না বন্ধ করলে, অ্যাপ বদলালে বা আলো নেভালে ক্যামেরা বন্ধ হয়।",
+    "timer": "সেলফি টাইমার",
+    "now": "বন্ধ",
+    "shoot": "ছবি তুলুন",
+    "cancel": "টাইমার বাতিল করুন",
+    "photo": "ছবি",
+    "retake": "আবার তুলুন",
+    "savePhoto": "ছবি সংরক্ষণ",
+    "photoError": "ছবি তোলা যায়নি। আবার চেষ্টা করুন।"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -975,7 +1095,15 @@ const messages = {
     "hexError": "Masukkan enam digit heksadesimal, misalnya FFCC88.",
     "camError": "Kamera tidak tersedia. Periksa izin atau buka situs HTTPS.",
     "controls": "Usap ke samping untuk mengganti cahaya. Adegan mengatur warna dan kecerahan. Ketuk ikon pembagi, pilih A atau B lalu warna. Seret batas atau penggeser. Hati menyimpan atau menghapus seluruh pengaturan.",
-    "privacy": "Ketuk kamera untuk cermin yang dapat digeser. Video tidak direkam atau diunggah. Kamera berhenti saat cermin ditutup, aplikasi diganti, atau lampu dimatikan."
+    "privacy": "Ketuk kamera untuk cermin yang bisa digeser. Tombol putih memotret bayangan cermin. Pewaktu berganti antara 3 dtk, 10 dtk dan mati. Tekan rana lagi untuk membatalkan. Simpan foto atau potret ulang. Foto tidak diunggah. Kamera berhenti setelah memotret, saat ditutup, saat beralih aplikasi atau saat lampu mati.",
+    "timer": "Pewaktu",
+    "now": "Mati",
+    "shoot": "Ambil foto",
+    "cancel": "Batalkan pewaktu",
+    "photo": "Foto",
+    "retake": "Foto ulang",
+    "savePhoto": "Simpan foto",
+    "photoError": "Gagal mengambil foto. Coba lagi."
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -1036,7 +1164,15 @@ const messages = {
     "hexError": "Nhập sáu chữ số thập lục phân, ví dụ FFCC88.",
     "camError": "Không thể dùng camera. Kiểm tra quyền hoặc mở trang HTTPS.",
     "controls": "Vuốt ngang để đổi ánh sáng. Cảnh đặt cả màu và độ sáng. Chạm biểu tượng chia, chọn A hoặc B rồi chọn màu. Kéo vạch chia hoặc thanh trượt. Trái tim lưu hoặc xóa toàn bộ thiết lập.",
-    "privacy": "Chạm camera để mở gương có thể di chuyển. Không ghi hay tải video lên. Camera dừng khi đóng gương, chuyển ứng dụng hoặc tắt đèn."
+    "privacy": "Chạm camera để mở gương di động. Nút trắng chụp ảnh như trong gương. Hẹn giờ chuyển giữa 3 giây, 10 giây và tắt. Nhấn lại nút chụp để hủy. Lưu ảnh hoặc chụp lại. Ảnh không được tải lên. Camera dừng sau khi chụp, khi đóng gương, chuyển ứng dụng hoặc tắt đèn.",
+    "timer": "Hẹn giờ",
+    "now": "Tắt",
+    "shoot": "Chụp ảnh",
+    "cancel": "Hủy hẹn giờ",
+    "photo": "Ảnh",
+    "retake": "Chụp lại",
+    "savePhoto": "Lưu ảnh",
+    "photoError": "Không chụp được ảnh. Hãy thử lại."
   },
   "th": {
     "name": "ไทย",
@@ -1097,7 +1233,15 @@ const messages = {
     "hexError": "ใส่เลขฐานสิบหก 6 หลัก เช่น FFCC88",
     "camError": "ใช้กล้องไม่ได้ โปรดตรวจสอบสิทธิ์หรือเปิดเว็บไซต์ HTTPS",
     "controls": "ปัดด้านข้างเพื่อเปลี่ยนแสง ฉากจะปรับสีและความสว่าง แตะไอคอนแบ่งจอ เลือก A หรือ B แล้วเลือกสี ลากเส้นแบ่งหรือแถบเลื่อน แตะหัวใจเพื่อบันทึกหรือลบการตั้งค่าทั้งหมด",
-    "privacy": "แตะกล้องเพื่อเปิดกระจกที่ลากได้ ไม่มีการบันทึกหรืออัปโหลดวิดีโอ กล้องจะหยุดเมื่อปิดกระจก สลับแอป หรือปิดไฟ"
+    "privacy": "แตะกล้องเพื่อเปิดกระจกที่เลื่อนได้ ปุ่มสีขาวถ่ายภาพตามที่เห็นในกระจก แตะตัวตั้งเวลาเพื่อสลับระหว่าง 3 วินาที 10 วินาที และปิด กดชัตเตอร์ซ้ำเพื่อยกเลิก บันทึกภาพหรือถ่ายใหม่ ไม่มีการอัปโหลดภาพ กล้องจะหยุดหลังถ่ายภาพ เมื่อปิดกระจก สลับแอป หรือปิดไฟ",
+    "timer": "ตั้งเวลาถ่ายภาพ",
+    "now": "ปิด",
+    "shoot": "ถ่ายภาพ",
+    "cancel": "ยกเลิกตัวจับเวลา",
+    "photo": "ภาพถ่าย",
+    "retake": "ถ่ายใหม่",
+    "savePhoto": "บันทึกภาพ",
+    "photoError": "ถ่ายภาพไม่ได้ โปรดลองอีกครั้ง"
   }
 };
 

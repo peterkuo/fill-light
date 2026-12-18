@@ -68,6 +68,8 @@ function translate() {
   label('preview', t.camera);
   label('stop', t.close);
   label('size', t.resize);
+  label('dismiss', t.close);
+  mirror.translate(t);
   label('seam', t.ratio);
   updateFullscreen();
   renderChoices();
@@ -88,7 +90,11 @@ language.onchange = () => {
   translate();
 };
 window.addEventListener('languagechange', () => { if (!choice) translate(); });
-el('help').onclick = () => { dialog.showModal(); dialog.scrollTop = 0; };
+el('help').onclick = () => {
+  mirror.cancel();
+  dialog.showModal();
+  dialog.scrollTop = 0;
+};
 
 function notify(message = '') {
   clearTimeout(noticeTimer);
@@ -332,7 +338,9 @@ function setMode(next) {
 }
 el('power').onclick = () => setMode('off');
 document.addEventListener('keydown', event => {
-  if (event.key === 'Escape' && mode !== 'controls') setMode('controls');
+  if (event.key !== 'Escape' || el('review').open || dialog.open) return;
+  mirror.cancel();
+  if (mode !== 'controls') setMode('controls');
 });
 
 // A short tap toggles the panel. A vertical drag changes only the light level.
