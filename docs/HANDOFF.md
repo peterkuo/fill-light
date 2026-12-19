@@ -1,5 +1,11 @@
 # webFillLight 交接紀錄
 
+## 手動更新與頂端檢查
+
+本次列入 [webApps](https://peterkuo.github.io/webApps/) 公開目錄，README 加入回程連結。首次成功快取後，僅在問號內按「檢查更新並安裝」才查版。新版下次啟動生效。
+
+Edge 模擬手機、平板直橫向與安全區，測過重開、復線不換版、更新失敗保留原版，以及安裝後斷網重開。仍需在 iPhone、iPad 的 Safari 和主畫面實測頂端清晰度及工具列伸縮，Android 手機和平板 Chrome 亦待實機確認。
+
 2026-12-18。使用者已要求加入照片儲存與分享並發布。v005 接續 v004（0032f77），由公開儲存庫 [peterkuo/webFillLight](https://github.com/peterkuo/webFillLight) 的 `main` 根目錄部署到[正式網址](https://peterkuo.github.io/webFillLight/)。以 Git 的 `release: v005` 提交、Pages 部署和網站顯示確認更新。
 
 ## 操作與架構
@@ -17,7 +23,7 @@
 ## 維護與發布
 
 - 根目錄執行 `node tools/offline.mjs`、`node --test tools/verify.mjs`、`node tools/preview.mjs 4185`，開啟[本機預覽](http://127.0.0.1:4185/)。開發時建議換連接埠隔離同版號快取。新增腳本須同步 HTML、預覽、快取與測試。離線版由原始 HTML 打包，提交 `offline.html`，下載名稱為 webFillLight.html，不含個人設定或相機影像。圖示與授權見 [RIGHTS](RIGHTS.md)。
-- 收到發布指示後，在乾淨 main 使用 `node tools/publish.mjs`。以 `git log origin/main..HEAD --oneline` 檢視待發布項目。核對遠端雜湊、Pages 部署、線上 version.js、畫面與離線檔。更新快取不會強制重載使用中的頁面，舊頁面需連網重開。
+- 收到發布指示後，在乾淨 main 使用 `node tools/publish.mjs`。以 `git log origin/main..HEAD --oneline` 檢視待發布項目。核對遠端雜湊、Pages 部署、線上 version.js、畫面與離線檔。更新快取不會強制重載使用中的頁面，手動安裝後下次開啟生效。
 - 英文 About、Website 和 README 要分開核對。`site.js` 設定 canonical，`index.html` 與 `sitemap.xml` 包含自動入口及 18 種語言。未提供本專案的 GoatCounter 或 Google Search Console 設定，未啟用統計、驗證或提交網站地圖。
 
 ## 驗證與下一步
