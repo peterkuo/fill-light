@@ -6,6 +6,10 @@ Browser tabs check for a newer release each time you open or reload the page. In
 
 Use the screen of an iPhone, iPad, Android phone, Android tablet or computer as a soft light for video calls, portraits or small objects. Point the screen toward your subject. The light works without camera access. Turn on the optional selfie mirror to see yourself as you adjust the light.
 
+## Page views
+
+On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/webFillLight/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
+
 ## Using the light
 
 - **Palette** has eight colors. Pick one to change the current light without changing brightness. Start with Natural (5000 K) or use White at 100% for full white.
@@ -45,7 +49,7 @@ Open the home screen icon once while online to let the browser cache the files. 
 
 The globe menu lets you choose a language or return to **Automatic**. Automatic follows only your browser’s first language, falling back to English. A URL such as `?lang=zh-TW` overrides your choice for that visit.
 
-The mirror never requests audio, records video or uploads images. Photos stay in memory for review until you close the preview or retake the photo. Saving or sharing passes the JPEG to your device or chosen app. Its own storage and backup settings apply. When local storage is available, the app saves language, lighting settings and favorites on this device. Without storage, favorites last only for the current page session. The offline HTML includes no saved settings or photos. The app uses no analytics, third-party scripts or remote fonts. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) logs visitor IP addresses for security.
+The mirror never requests audio, records video or uploads images. Photos stay in memory for review until you close the preview or retake the photo. Saving or sharing passes the JPEG to your device or chosen app. Its own storage and backup settings apply. When local storage is available, the app saves language, lighting settings and favorites on this device. Without storage, favorites last only for the current page session. The offline HTML includes no saved settings or photos. The app uses no third-party scripts or remote fonts. [GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) logs visitor IP addresses for security.
 
 ## Development
 
