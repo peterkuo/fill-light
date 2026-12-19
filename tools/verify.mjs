@@ -1,3 +1,4 @@
+import { homeFiles } from './home.mjs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync } from 'node:fs';
@@ -78,6 +79,7 @@ function lightApp({ saved, wakeLock, mediaDevices, portable = false } = {}) {
       dataset: {}, toggleAttribute(key, value) { this[key] = value; }, classList: {toggle() {}}, style: {setProperty() {}},
       options: [], add(option) { this.options.push(option); },
       addEventListener(type, fn) { this['on' + type] = fn; },
+      getAttribute(key) { return this[key]; },
       setAttribute(key, value) { this[key] = value; },
       children: [], removeAttribute(key) { delete this[key]; },
       querySelector: node, focus() {}, append(...items) { this.children.push(...items); },
@@ -97,7 +99,7 @@ function lightApp({ saved, wakeLock, mediaDevices, portable = false } = {}) {
   });
   const source = portable
     ? [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(m => m[1]).join('\n')
-    : ['version.js', 'locales.js', 'light.js', 'mirror.js', 'app.js'].map(read).join('\n');
+    : ['version.js', 'locales.js', 'home-names.js', 'light.js', 'mirror.js', 'app.js'].map(read).join('\n');
   const context = {
     document, window: node('window'), navigator: {wakeLock, mediaDevices}, innerWidth: 400, innerHeight: 800,
     location: {search: ''}, Option: class {}, URLSearchParams, setTimeout() {}, clearTimeout() {}
@@ -570,4 +572,12 @@ test('Help offers manual installation only on the hosted page', () => {
   assert.equal(messages['zh-TW'].checkUpdate, '檢查更新並安裝');
   assert.match(offline, /data-text="fixedVersion"/);
   assert.doesNotMatch(offline, /id="update"|serviceWorker/);
+});
+
+test('all localized install files match the directory and are cached', () => {
+  const worker = read('sw.js');
+  for (const [file, contents] of Object.entries(homeFiles())) {
+    assert.equal(read(file), contents, file);
+    assert.ok(worker.includes("'./" + file + "'"), file);
+  }
 });

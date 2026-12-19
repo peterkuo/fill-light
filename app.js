@@ -58,6 +58,7 @@ function translate() {
   const code = choice || detectLanguage(navigator.languages, navigator.language);
   t = messages[code];
   root.lang = code;
+  updateInstallName(code);
   root.dir = code === 'ar' ? 'rtl' : 'ltr';
   language.options[0].textContent = t.auto;
   language.value = choice || 'auto';
