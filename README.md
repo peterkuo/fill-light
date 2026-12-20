@@ -1,6 +1,6 @@
-# webFillLight
+# Fill light
 
-**[Open webFillLight](https://peterkuo.github.io/webFillLight/)** · [Browse all apps](https://peterkuo.github.io/webApps/)
+**[Open Fill light](https://peterkuo.github.io/fill-light/)** · [Browse all apps](https://peterkuo.github.io/apps/)
 
 Browser tabs check for a newer release each time you open or reload the page. Installed apps keep a separate cached version. Use **? → Check for updates and install** inside the installed app to upgrade it. The new version takes effect on the next launch. Clearing site data removes the installed copy. Save the offline HTML first to keep this version. Saved files never update themselves.
 
@@ -8,7 +8,7 @@ Use the screen of an iPhone, iPad, Android phone, Android tablet or computer as 
 
 ## Page views
 
-On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/webFillLight/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
+On the official site, [GoatCounter](https://www.goatcounter.com/help/privacy) counts online page visits under the fixed path `/fill-light/`. The request uses a fixed title and a random cache buster. It excludes URL parameters, fragments, user input and actions. Local previews, offline launches and downloaded files skip counting.
 
 ## Using the light
 
@@ -38,12 +38,12 @@ The camera stops when the photo is ready. The JPEG matches the mirrored framing 
 
 ## Home screen and offline use
 
-Open [webFillLight](https://peterkuo.github.io/webFillLight/) in your browser and follow the steps for your device.
+Open [fill-light](https://peterkuo.github.io/fill-light/) in your browser and follow the steps for your device.
 
 - On **iPhone and iPad**, open Safari, tap **Share → Add to Home Screen → Add**.
 - On **Android phones and tablets**, open the Chrome **⋮** menu, choose **Install** or **Add to Home screen** and follow the prompts.
 
-Open the home screen icon once while online to let the browser cache the files. Browser storage can be cleared. To keep a separate copy, press **Ctrl+S** or **⌘S** with the page focused, or choose **? → Download offline HTML**. Open the saved `webFillLight.html` in a browser with JavaScript enabled. Some mobile file viewers disable scripts. The single file includes all 18 languages and the license. Download it again for updates.
+Open the home screen icon once while online to let the browser cache the files. Browser storage can be cleared. To keep a separate copy, press **Ctrl+S** or **⌘S** with the page focused, or choose **? → Download offline HTML**. Open the saved `fill-light.html` in a browser with JavaScript enabled. Some mobile file viewers disable scripts. The single file includes all 18 languages and the license. Download it again for updates.
 
 ## Language and privacy
 
@@ -65,7 +65,7 @@ node tools/preview.mjs 4185
 
 Open [the local preview](http://127.0.0.1:4185/). Use a fresh port to avoid an older service worker during development. Run `node tools/icons.mjs` to regenerate the three PNG icons after changes to their drawing code. Rebuild and commit `offline.html` whenever the interface, scripts, translations, license or version change.
 
-GitHub Pages serves the root of `main` in [peterkuo/webFillLight](https://github.com/peterkuo/webFillLight). Keep the [sitemap](https://peterkuo.github.io/webFillLight/sitemap.xml) and alternate links in sync with the 18 languages and the automatic entry.
+GitHub Pages serves the root of `main` in [peterkuo/fill-light](https://github.com/peterkuo/fill-light). Keep the [sitemap](https://peterkuo.github.io/fill-light/sitemap.xml) and alternate links in sync with the 18 languages and the automatic entry.
 
 For an authorized release, run `node tools/publish.mjs` from a clean `main` branch. It determines the next version, rebuilds, tests, commits release files if needed, pushes and checks the remote commit. Verify Pages and the live download separately.
 

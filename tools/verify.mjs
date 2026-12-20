@@ -24,7 +24,7 @@ test('18 languages, complete labels and primary language fallback', () => {
 });
 
 test('Pages lists the automatic entry and each supported language exactly once', () => {
-  const base = 'https://peterkuo.github.io/webFillLight/';
+  const base = 'https://peterkuo.github.io/fill-light/';
   const pairs = [['x-default', base], ...Object.keys(messages).map(code => [code, base + '?lang=' + code])];
   const links = [...read('index.html').matchAll(/rel="alternate" hreflang="([^"]+)" href="([^"]+)"/g)];
   assert.deepEqual(links.map(([, lang, href]) => [lang, href]), pairs);
@@ -620,7 +620,7 @@ test('browser launches advance independently from installed windows, including o
 });
 
 test('one public GoatCounter visit, isolated from private URLs and offline use', () => {
-  const entry = 'https://peterkuo.github.io/webFillLight/';
+  const entry = 'https://peterkuo.github.io/fill-light/';
   const code = read('site.js').split('// Count public page visits only.')[1].split('// End page count.')[0];
   function simulate(url, online = true, frame = false) {
     const hits = [], handlers = new Set();
@@ -645,13 +645,13 @@ test('one public GoatCounter visit, isolated from private URLs and offline use',
     const [[u,options]] = hits;
     assert.equal(u.origin+u.pathname,'https://taione.goatcounter.com/count');
     assert.deepEqual([...u.searchParams.keys()],['p','t','rnd']);
-    assert.equal(u.searchParams.get('p'),'/webFillLight/');
-    assert.equal(u.searchParams.get('t'),'webFillLight');
+    assert.equal(u.searchParams.get('p'),'/fill-light/');
+    assert.equal(u.searchParams.get('t'),'fill-light');
     assert.equal(options.credentials,'omit');
     assert.equal(options.referrerPolicy,'origin');
   }
-  for (const addr of ['file:///webFillLight/index.html','http://localhost/webFillLight/',
-    'https://example.org/webFillLight/',entry+'other.html',entry+'offline.html',entry+'nested/']) {
+  for (const addr of ['file:///fill-light/index.html','http://localhost/fill-light/',
+    'https://example.org/fill-light/',entry+'other.html',entry+'offline.html',entry+'nested/']) {
     assert.equal(simulate(addr).length,0);
   }
   assert.equal(simulate(entry,false).length,0);
