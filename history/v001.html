@@ -1,0 +1,1036 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; media-src data: blob:; base-uri 'none'; form-action 'none'">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#fff0dc">
+  <meta name="description" content="Use your phone, tablet or computer screen as a fill light. Adjust brightness and color temperature, then tap to hide the controls. Works offline.">
+  <title>webFillLight — Screen fill light</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  font: 100%/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  background: #fff0dc;
+  --ink: #342a20;
+  --edge: clamp(12px, 3vw, 38px);
+  --bottom: clamp(18px, 5vh, 64px);
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+body, h1, h2, input { margin: 0 }
+main {
+  position: relative;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: max(10px, 2.4vh, env(safe-area-inset-top)) max(var(--edge), env(safe-area-inset-right))
+    max(var(--bottom), env(safe-area-inset-bottom)) max(var(--edge), env(safe-area-inset-left));
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+svg { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round }
+button, select, #offline {
+  border: 0; padding: 0; min-height: 44px; min-width: 44px;
+  font: inherit; color: inherit; background: transparent; cursor: pointer; touch-action: manipulation;
+}
+button, .globe { display: grid; place-items: center; border-radius: 50% }
+button:active:not(#screen), .globe:active { opacity: .65 }
+:focus-visible, .globe:has(:focus-visible) { outline: 3px solid currentColor; outline-offset: 2px }
+header, h1, .actions, form, .hint, .setting label { display: flex; align-items: center }
+header, form { justify-content: space-between; width: 100% }
+h1 { gap: 10px; font-size: 1.2rem; letter-spacing: -.045em; line-height: 1; font-weight: 650 }
+.mark { height: 32px; width: 32px; stroke-width: 2.35 }
+#version { font: 500 .75rem/1 system-ui; opacity: .72; letter-spacing: .015em }
+.actions { gap: clamp(0px, 1vw, 12px) }
+.globe { position: relative; width: 44px; height: 44px }
+select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; color: #222; background: white }
+#power { margin-inline-start: 6px; background: #55341012; border: 1px solid #57351126 }
+#power svg { stroke-width: 2 }
+.dark #power { border-color: #ffffff50; background: #ffffff14 }
+.mid #version, .mid .hint { opacity: 1 }
+#screen {
+  flex: 1 0 auto; width: 100%; display: flex; align-items: end; justify-content: center;
+  border-radius: 10px; cursor: pointer; touch-action: pan-x pinch-zoom;
+}
+#screen::before { content: ""; position: absolute; inset: 0 }
+.actions, #panel { position: relative; z-index: 1 }
+.hint { padding: 18px 0; gap: 8px; font-size: .875rem; font-weight: 500; opacity: .78 }
+.hint svg { width: 19px; height: 19px }
+#panel {
+  flex: none;
+  width: min(100%, 480px);
+  padding: 20px 24px 13px;
+  background: #282725;
+  color: #fffdf8;
+  border-radius: 28px;
+  box-shadow: 0 16px 38px -12px #3d240832, 0 3px 8px #36230f12, inset 0 1px #ffffff25;
+  color-scheme: dark;
+}
+.presets { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 9px; margin: 0 -4px 22px }
+.presets button {
+  padding: 7px; display: flex; align-items: center; justify-content: center;
+  gap: 8px; background: #3c3b39; border-radius: 14px;
+  font-size: .925rem; font-weight: 550; line-height: 1.25; min-height: 48px; overflow-wrap: anywhere;
+}
+.presets button::before {
+  content: ""; width: 16px; height: 16px; flex: none; border-radius: 50%;
+  background: #ffb662; box-shadow: inset 0 0 0 1px #0001;
+}
+.presets button[data-k="5000"]::before { background: #fff0dc; box-shadow: inset 0 0 0 1px #70421438 }
+.presets button[data-k="7000"]::before { background: #b8daff }
+.presets [aria-pressed=true] { background: #fffaf2; color: #292724; box-shadow: 0 2px 4px #0003 }
+.presets button:focus-visible { outline-color: white }
+.setting { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 0 12px }
+.setting + .setting { margin-top: 10px }
+.setting label { gap: 10px; font-size: .95rem; font-weight: 500; overflow-wrap: anywhere }
+.setting svg { width: 20px; height: 20px; color: #f2ede7 }
+output { font-variant-numeric: tabular-nums; font-size: .95rem; font-weight: 600 }
+input {
+  --track: linear-gradient(to right, #fffaf2 var(--pct,100%), #676560 var(--pct,100%));
+  width: 100%; height: 44px; grid-column: 1/-1; border: none;
+  appearance: none; -webkit-appearance: none; cursor: pointer; touch-action: pan-y pinch-zoom;
+  background: transparent;
+  border-radius: 8px;
+}
+#temperature { --track: linear-gradient(to right, #ff983c, #ffcb82 24%, #fff0dc, #fff 62%, #a4ceff 90%, #82baff) }
+input::-webkit-slider-runnable-track { height: 10px; border-radius: 12px; background: var(--track) }
+input::-moz-range-track { height: 10px; border-radius: 12px; background: var(--track) }
+input::-webkit-slider-thumb {
+  appearance: none; -webkit-appearance: none; width: 26px; height: 26px; margin-top: -8px;
+  border-radius: 50%; background: white; box-shadow: 0 1px 6px #0006, 0 0 0 1px #0002;
+}
+input::-moz-range-thumb {
+  width: 26px; height: 26px; border: 0; border-radius: 50%;
+  background: white; box-shadow: 0 1px 6px #0006, 0 0 0 1px #0002;
+}
+main[data-mode] { padding: 0 }
+main[data-mode] :is(header, #panel, .hint) { display: none }
+main[data-mode] #screen { border-radius: 0; outline-offset: -5px }
+main[data-mode="off"] #screen { align-items: center; touch-action: manipulation }
+main[data-mode="off"] #screen svg { width: 52px; height: 52px; color: #888 }
+#notice:not(:empty) {
+  position: fixed; top: max(4vh, env(safe-area-inset-top)); max-width: min(88%, 400px);
+  background: #252422; color: white; border-radius: 18px; padding: 10px 18px;
+  box-shadow: 0 2px 10px #0002; text-align: center; pointer-events: none;
+}
+dialog {
+  color: #302d29; width: min(92vw, 28rem); max-height: 85vh; max-height: 85dvh;
+  overflow: auto; overscroll-behavior: contain; border: 0; border-radius: 24px; background: #fffaf3; padding: 0 24px 24px;
+}
+dialog::backdrop { background: #24190c65 }
+form { padding-block: 12px 6px; position: sticky; top: 0; background: inherit }
+#close { font-size: 1.65rem; background: #ede6dc }
+h2 { font-size: 1.3rem }
+h3 { margin-bottom: .25rem; font-size: 1rem }
+p { margin-top: .35rem }
+#offline { display: block; background: #302d29; color: white; text-decoration: none; padding: 12px; border-radius: 14px; text-align: center }
+#offline small { display: inline-block; margin-inline-start: 6px; opacity: .8 }
+footer { border-top: 1px solid #d9cec3; margin-top: 1.5rem; padding-top: 1rem; font-size: .9rem }
+footer a, summary { color: inherit; cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+@media (max-width: 540px) {
+  .actions { gap: 0 }
+  .mark { width: 26px; height: 26px }
+  h1 { gap: 6px; font-size: 1rem }
+  #power { margin-inline-start: 0 }
+  #panel { padding: 16px 20px 10px; border-radius: 24px }
+  .presets { gap: 6px; margin-bottom: 18px }
+  .presets button { font-size: .875rem; padding-inline: 3px; gap: 6px }
+  .presets button::before { width: 13px; height: 13px }
+}
+@media (max-width: 365px) {
+  .mark { display: none }
+  h1 { font-size: .9rem; gap: 4px }
+  #version { font-size: .65rem }
+  .presets button { flex-direction: column; gap: 4px }
+}
+@media (max-height: 500px) {
+  :root { --bottom: 10px }
+  #panel { width: min(100%, 740px); padding: 12px 20px 4px; border-radius: 22px }
+  .presets { margin-bottom: 12px }
+  .presets button { min-height: 44px }
+  .setting { min-height: 70px }
+  .hint { padding: 6px 0 }
+  .setting + .setting { margin-top: 0 }
+  @media (min-width: 520px) {
+    #panel { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); column-gap: 30px }
+    .presets { grid-column: 1/-1 }
+    .setting { grid-template-rows: 1fr auto; min-height: 0 }
+    .setting label, output { font-size: .875rem }
+  }
+}
+@media (min-width: 520px) and (max-width: 670px) and (max-height: 500px) {
+  .setting { min-height: 86px }
+}
+@media (hover: hover) {
+  header button:hover, .globe:hover { background: #827b7026 }
+  .presets [aria-pressed=false]:hover { background: #504f4c }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1 dir="ltr">
+        <svg class="mark" viewBox="-18 -18 36 36" aria-hidden="true">
+          <path d="M0-16V-9M0 9V16M-16 0H-9M9 0H16M-11.31-11.31l4.95 4.95M6.36 6.36l4.95 4.95M11.31-11.31L6.36-6.36M-6.36 6.36l-4.95 4.95"/>
+          <path transform="rotate(22.5)" d="M0-16V-9M0 9V16M-16 0H-9M9 0H16M-11.31-11.31l4.95 4.95M6.36 6.36l4.95 4.95M11.31-11.31L6.36-6.36M-6.36 6.36l-4.95 4.95"/>
+        </svg>
+        webFillLight<small id="version"></small>
+      </h1>
+      <div class="actions">
+        <label class="globe">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4.2" ry="9.5"/><path d="M2.5 12h19"/></svg>
+          <select id="language" aria-label="Language"></select>
+        </label>
+        <button id="help" aria-label="Help" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.4 9a2.65 2.65 0 1 1 4.2 2.3Q12 12.3 12 13.7M12 17h.01" /></svg>
+        </button>
+        <button id="full" aria-label="Full screen" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9V4a1 1 0 0 1 1-1h5m6 0h5a1 1 0 0 1 1 1v5m0 6v5a1 1 0 0 1-1 1h-5m-6 0H4a1 1 0 0 1-1-1v-5"/></svg>
+        </button>
+        <button id="power" aria-label="Turn off">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v9M6.6 5.5a9 9 0 1 0 10.8 0"/></svg>
+        </button>
+      </div>
+    </header>
+    <button id="screen" aria-label="Hide controls">
+      <span class="hint">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.2 9a5.6 5.6 0 1 1 10.6 0M10 15V6.8a1.5 1.5 0 0 1 3 0V12v-1a1.5 1.5 0 0 1 3 0v1.5a1.5 1.5 0 0 1 3 0V14a1.4 1.4 0 0 1 2.8.3V17q0 3-2.7 5H10l-6-7a1.7 1.7 0 0 1 2.4-2.3L10 16"/></svg>
+        <span data-text="hide">Tap the light to hide controls</span>
+      </span>
+    </button>
+    <section id="panel">
+      <div class="presets">
+        <button data-k="3000" aria-pressed="false" data-text="warm">Warm</button>
+        <button data-k="5000" aria-pressed="true" data-text="natural">Natural</button>
+        <button data-k="7000" aria-pressed="false" data-text="cool">Cool</button>
+      </div>
+      <div class="setting">
+        <label for="brightness">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M1 12h2M21 12h2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+          <span data-text="brightness">Brightness</span>
+        </label>
+        <output for="brightness" id="level" dir="ltr">100%</output>
+        <input type="range" id="brightness" dir="ltr" min="1" max="100" value="100">
+      </div>
+      <div class="setting">
+        <label for="temperature">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 13.5v-9a3 3 0 0 1 6 0v9a5 5 0 1 1-6 0ZM12 10v7"/><circle fill="currentColor" cx="12" cy="17.5" r="1.2"/></svg>
+          <span data-text="temperature">Color temperature</span>
+        </label>
+        <output for="temperature" id="kelvin" dir="ltr">5000 K</output>
+        <input type="range" id="temperature" dir="ltr" min="2500" max="7500" step="100" value="5000">
+      </div>
+    </section>
+    <div id="notice" role="status"></div>
+  </main>
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+    <p data-text="usage"></p>
+    <p data-text="limits"></p>
+    <footer>
+      <p data-text="author"></p>
+      <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+    </footer>
+  </dialog>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "warm": "Warm",
+    "natural": "Natural",
+    "cool": "Cool",
+    "brightness": "Brightness",
+    "temperature": "Color temperature",
+    "hide": "Tap the light to hide controls",
+    "show": "Show controls",
+    "power": "Turn off",
+    "on": "Turn on",
+    "full": "Full screen",
+    "exit": "Exit full screen",
+    "fullError": "Full screen unavailable",
+    "sleep": "The screen may sleep. Check your device’s auto-lock setting.",
+    "usage": "Tap the light to hide or show the controls. Swipe up or down on the light to adjust brightness. The power button turns the screen black. Tap to resume.",
+    "maxHint": "More light? Raise your device’s screen brightness.",
+    "limits": "For more light, raise your device’s screen brightness. The sliders adjust the page color only. Kelvin values are approximate. The app tries to keep the screen awake while the controls are hidden."
+  },
+  "zh-TW": {
+    "name": "繁體中文",
+    "language": "語言",
+    "auto": "自動偵測",
+    "help": "使用說明",
+    "close": "關閉",
+    "installApple": "在 Safari 點「分享」→「加入主畫面」→「加入」。",
+    "installAndroid": "在 Chrome 點「⋮」，選擇「安裝」或「加到主畫面」，再依畫面提示操作。",
+    "download": "下載離線版 HTML",
+    "author": "TaiOne，諧音「臺灣」。希望你喜歡這些小工具，也因此多喜歡臺灣一點。",
+    "warm": "暖光",
+    "natural": "自然光",
+    "cool": "冷光",
+    "brightness": "亮度",
+    "temperature": "色溫",
+    "hide": "輕點空白處隱藏控制項",
+    "show": "顯示控制項",
+    "power": "關燈",
+    "on": "開燈",
+    "full": "全螢幕",
+    "exit": "退出全螢幕",
+    "fullError": "目前無法使用全螢幕",
+    "sleep": "螢幕可能會休眠，請檢查裝置的自動鎖定設定。",
+    "usage": "輕點空白處可隱藏或顯示控制項，上下滑動可調整亮度。按電源鍵讓畫面變黑，再點一下就能恢復。",
+    "maxHint": "想再亮一點？請調高裝置的螢幕亮度。",
+    "limits": "想要更亮，請調高裝置的螢幕亮度。滑桿只改變網頁顏色，色溫為估計值。隱藏控制項時，網頁會嘗試讓螢幕保持亮著。"
+  },
+  "zh-CN": {
+    "name": "简体中文",
+    "language": "语言",
+    "auto": "自动检测",
+    "help": "使用说明",
+    "close": "关闭",
+    "installApple": "在 Safari 中点“分享”→“添加到主屏幕”→“添加”。",
+    "installAndroid": "在 Chrome 中点按“⋮”，选择“安装”或“添加到主屏幕”，再按提示操作。",
+    "download": "下载离线版 HTML",
+    "author": "TaiOne，谐音“台湾”。希望你喜欢这些小工具，也因此多喜欢台湾一点。",
+    "warm": "暖光",
+    "natural": "自然光",
+    "cool": "冷光",
+    "brightness": "亮度",
+    "temperature": "色温",
+    "hide": "轻点空白处隐藏控件",
+    "show": "显示控件",
+    "power": "关灯",
+    "on": "开灯",
+    "full": "全屏",
+    "exit": "退出全屏",
+    "fullError": "暂时无法使用全屏",
+    "sleep": "屏幕可能会休眠，请检查设备的自动锁定设置。",
+    "usage": "轻点空白处可隐藏或显示控件，上下滑动可调整亮度。按电源按钮使画面变黑，再点一下即可恢复。",
+    "maxHint": "想更亮？请调高设备的屏幕亮度。",
+    "limits": "想要更亮，请调高设备的屏幕亮度。滑块只改变网页颜色，色温为估计值。隐藏控件时，网页会尝试保持屏幕常亮。"
+  },
+  "ja": {
+    "name": "日本語",
+    "language": "言語",
+    "auto": "自動",
+    "help": "使い方",
+    "close": "閉じる",
+    "installApple": "Safari で「共有」→「ホーム画面に追加」→「追加」。",
+    "installAndroid": "Chrome で「⋮」をタップし、「インストール」または「ホーム画面に追加」を選んで画面の指示に従います。",
+    "download": "オフライン版 HTML を保存",
+    "author": "TaiOne は「台湾」と響きが似ています。この小さなツールを気に入って、台湾のことも少し好きになってくれたらうれしいです。",
+    "warm": "暖色",
+    "natural": "自然光",
+    "cool": "寒色",
+    "brightness": "明るさ",
+    "temperature": "色温度",
+    "hide": "余白をタップして操作部を隠す",
+    "show": "操作部を表示",
+    "power": "消灯",
+    "on": "点灯",
+    "full": "全画面",
+    "exit": "全画面を終了",
+    "fullError": "全画面にできません",
+    "sleep": "画面が消える場合があります。端末の自動ロック設定をご確認ください。",
+    "usage": "余白をタップして操作部を表示・非表示にします。上下にスワイプして明るさを調整できます。電源ボタンで消灯し、タップで再点灯します。",
+    "maxHint": "さらに明るくするには端末の画面輝度を上げてください。",
+    "limits": "さらに明るくするには端末の画面輝度を上げてください。スライダーはページの色だけを変更します。色温度は目安です。操作部を隠すと、可能な場合は画面のスリープを防ぎます。"
+  },
+  "ko": {
+    "name": "한국어",
+    "language": "언어",
+    "auto": "자동",
+    "help": "도움말",
+    "close": "닫기",
+    "installApple": "Safari에서 공유 → 홈 화면에 추가 → 추가를 탭하세요.",
+    "installAndroid": "Chrome에서 ⋮ 메뉴를 열고 설치 또는 홈 화면에 추가를 선택한 다음 화면 안내를 따르세요.",
+    "download": "오프라인 HTML 다운로드",
+    "author": "TaiOne은 대만의 영어 이름인 Taiwan과 발음이 비슷해요. 이 작은 도구들이 마음에 드셨다면 대만도 조금 더 좋아해 주시면 좋겠어요.",
+    "warm": "따뜻하게",
+    "natural": "자연광",
+    "cool": "차갑게",
+    "brightness": "밝기",
+    "temperature": "색온도",
+    "hide": "빈 곳을 탭하여 조절판 숨기기",
+    "show": "조절판 표시",
+    "power": "끄기",
+    "on": "켜기",
+    "full": "전체 화면",
+    "exit": "전체 화면 종료",
+    "fullError": "전체 화면을 사용할 수 없습니다",
+    "sleep": "화면이 꺼질 수 있습니다. 기기의 자동 잠금 설정을 확인하세요.",
+    "usage": "빈 곳을 탭하여 조절판을 숨기거나 표시하세요. 위아래로 밀어 밝기를 조절하세요. 전원 버튼으로 화면을 검게 만들고 다시 탭하면 켜집니다.",
+    "maxHint": "더 밝게 하려면 기기의 화면 밝기를 높이세요.",
+    "limits": "더 밝게 하려면 기기의 화면 밝기를 높이세요. 슬라이더는 페이지 색상만 변경합니다. 색온도는 근삿값입니다. 조절판이 숨겨진 동안 가능한 경우 화면을 켜 둡니다."
+  },
+  "es": {
+    "name": "Español",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ayuda",
+    "close": "Cerrar",
+    "installApple": "En Safari, toca Compartir → Añadir a pantalla de inicio → Añadir.",
+    "installAndroid": "En Chrome, abre el menú ⋮, elige Instalar o Añadir a la pantalla de inicio y sigue las instrucciones.",
+    "download": "Descargar HTML sin conexión",
+    "author": "TaiOne suena a Taiwán. Si te gustan estas pequeñas herramientas, espero que también le tomes un poco más de cariño a Taiwán.",
+    "warm": "Cálida",
+    "natural": "Natural",
+    "cool": "Fría",
+    "brightness": "Brillo",
+    "temperature": "Temperatura de color",
+    "hide": "Toca la luz para ocultar los controles",
+    "show": "Mostrar controles",
+    "power": "Apagar",
+    "on": "Encender",
+    "full": "Pantalla completa",
+    "exit": "Salir de pantalla completa",
+    "fullError": "Pantalla completa no disponible",
+    "sleep": "La pantalla podría apagarse. Revisa el bloqueo automático del dispositivo.",
+    "usage": "Toca la luz para ocultar o mostrar los controles. Desliza hacia arriba o abajo para ajustar el brillo. Pulsa el botón de encendido para oscurecer la pantalla y toca para volver.",
+    "maxHint": "Para más luz, sube el brillo del dispositivo.",
+    "limits": "Para más luz, sube el brillo del dispositivo. Los controles solo cambian el color de la página. Los valores en kelvin son aproximados. Con los controles ocultos, la aplicación intenta mantener la pantalla encendida."
+  },
+  "pt": {
+    "name": "Português",
+    "language": "Idioma",
+    "auto": "Automático",
+    "help": "Ajuda",
+    "close": "Fechar",
+    "installApple": "No Safari, toque em Compartilhar → Adicionar à Tela de Início → Adicionar.",
+    "installAndroid": "No Chrome, abra o menu ⋮, escolha Instalar ou Adicionar à tela inicial e siga as instruções.",
+    "download": "Baixar HTML para uso offline",
+    "author": "TaiOne soa como Taiwan. Se você gostar destas pequenas ferramentas, espero que goste um pouquinho mais de Taiwan também.",
+    "warm": "Quente",
+    "natural": "Natural",
+    "cool": "Fria",
+    "brightness": "Brilho",
+    "temperature": "Temperatura da cor",
+    "hide": "Toque na luz para ocultar os controles",
+    "show": "Mostrar controles",
+    "power": "Desligar",
+    "on": "Ligar",
+    "full": "Tela cheia",
+    "exit": "Sair da tela cheia",
+    "fullError": "Tela cheia indisponível",
+    "sleep": "A tela pode desligar. Verifique o bloqueio automático do dispositivo.",
+    "usage": "Toque na luz para ocultar ou mostrar os controles. Deslize para cima ou para baixo para ajustar o brilho. Use o botão de energia para escurecer a tela e toque para voltar.",
+    "maxHint": "Para mais luz, aumente o brilho do dispositivo.",
+    "limits": "Para mais luz, aumente o brilho do dispositivo. Os controles só mudam a cor da página. Os valores em kelvin são aproximados. Com os controles ocultos, o app tenta manter a tela ligada."
+  },
+  "fr": {
+    "name": "Français",
+    "language": "Langue",
+    "auto": "Automatique",
+    "help": "Aide",
+    "close": "Fermer",
+    "installApple": "Dans Safari, touchez Partager → Sur l’écran d’accueil → Ajouter.",
+    "installAndroid": "Dans Chrome, ouvrez le menu ⋮, choisissez Installer ou Ajouter à l’écran d’accueil, puis suivez les instructions.",
+    "download": "Télécharger le fichier HTML hors ligne",
+    "author": "TaiOne se prononce presque comme Taïwan. Si ces petits outils vous plaisent, j’espère qu’ils vous feront aimer Taïwan un peu plus.",
+    "warm": "Chaud",
+    "natural": "Naturel",
+    "cool": "Froid",
+    "brightness": "Luminosité",
+    "temperature": "Température de couleur",
+    "hide": "Touchez la lumière pour masquer les commandes",
+    "show": "Afficher les commandes",
+    "power": "Éteindre",
+    "on": "Allumer",
+    "full": "Plein écran",
+    "exit": "Quitter le plein écran",
+    "fullError": "Plein écran indisponible",
+    "sleep": "L’écran risque de s’éteindre. Vérifiez le verrouillage automatique de votre appareil.",
+    "usage": "Touchez la lumière pour masquer ou afficher les commandes. Glissez vers le haut ou le bas pour régler la luminosité. Le bouton marche/arrêt rend l’écran noir. Touchez pour rallumer.",
+    "maxHint": "Pour plus de lumière, augmentez la luminosité de votre appareil.",
+    "limits": "Pour plus de lumière, augmentez la luminosité de votre appareil. Les curseurs modifient uniquement la couleur de la page. Les valeurs en kelvins sont approximatives. Quand les commandes sont masquées, l’application essaie de garder l’écran allumé."
+  },
+  "de": {
+    "name": "Deutsch",
+    "language": "Sprache",
+    "auto": "Automatisch",
+    "help": "Hilfe",
+    "close": "Schließen",
+    "installApple": "In Safari auf Teilen → Zum Home-Bildschirm → Hinzufügen tippen.",
+    "installAndroid": "Öffne in Chrome das Menü ⋮, wähle „Installieren“ oder „Zum Startbildschirm hinzufügen“ und folge den Anweisungen.",
+    "download": "HTML für die Offline-Nutzung laden",
+    "author": "TaiOne klingt wie Taiwan. Wenn dir diese kleinen Helfer gefallen, hoffe ich, dass dir auch Taiwan ein wenig mehr ans Herz wächst.",
+    "warm": "Warm",
+    "natural": "Natürlich",
+    "cool": "Kühl",
+    "brightness": "Helligkeit",
+    "temperature": "Farbtemperatur",
+    "hide": "Zum Ausblenden auf die Lichtfläche tippen",
+    "show": "Regler anzeigen",
+    "power": "Ausschalten",
+    "on": "Einschalten",
+    "full": "Vollbild",
+    "exit": "Vollbild beenden",
+    "fullError": "Vollbild nicht verfügbar",
+    "sleep": "Das Display könnte sich ausschalten. Prüfe die automatische Sperre deines Geräts.",
+    "usage": "Tippe auf die Lichtfläche, um die Regler ein- oder auszublenden. Wische nach oben oder unten, um die Helligkeit zu ändern. Die Ein/Aus-Taste schaltet das Bild auf Schwarz. Tippe zum Einschalten.",
+    "maxHint": "Für mehr Licht erhöhe die Displayhelligkeit am Gerät.",
+    "limits": "Für mehr Licht erhöhe die Displayhelligkeit am Gerät. Die Regler ändern nur die Seitenfarbe. Die Kelvinwerte sind Näherungswerte. Bei ausgeblendeten Reglern versucht die App, das Display wach zu halten."
+  },
+  "it": {
+    "name": "Italiano",
+    "language": "Lingua",
+    "auto": "Automatica",
+    "help": "Guida",
+    "close": "Chiudi",
+    "installApple": "In Safari tocca Condividi → Aggiungi alla schermata Home → Aggiungi.",
+    "installAndroid": "In Chrome, apri il menu ⋮, scegli Installa o Aggiungi a schermata Home e segui le istruzioni.",
+    "download": "Scarica HTML per l’uso offline",
+    "author": "TaiOne suona come Taiwan. Se questi piccoli strumenti ti piacciono, spero che ti facciano amare un po’ di più anche Taiwan.",
+    "warm": "Calda",
+    "natural": "Naturale",
+    "cool": "Fredda",
+    "brightness": "Luminosità",
+    "temperature": "Temperatura colore",
+    "hide": "Tocca la luce per nascondere i comandi",
+    "show": "Mostra comandi",
+    "power": "Spegni",
+    "on": "Accendi",
+    "full": "Schermo intero",
+    "exit": "Esci da schermo intero",
+    "fullError": "Schermo intero non disponibile",
+    "sleep": "Lo schermo potrebbe spegnersi. Controlla il blocco automatico del dispositivo.",
+    "usage": "Tocca la luce per mostrare o nascondere i comandi. Scorri in alto o in basso per regolare la luminosità. Il pulsante di accensione oscura lo schermo. Tocca per riaccendere.",
+    "maxHint": "Per più luce, aumenta la luminosità del dispositivo.",
+    "limits": "Per più luce, aumenta la luminosità del dispositivo. I cursori cambiano solo il colore della pagina. I valori in kelvin sono approssimativi. Con i comandi nascosti, l’app prova a mantenere lo schermo acceso."
+  },
+  "ru": {
+    "name": "Русский",
+    "language": "Язык",
+    "auto": "Автоматически",
+    "help": "Справка",
+    "close": "Закрыть",
+    "installApple": "В Safari нажмите «Поделиться» → «На экран Домой» → «Добавить».",
+    "installAndroid": "В Chrome откройте меню ⋮, выберите «Установить» или «Добавить на главный экран» и следуйте инструкциям.",
+    "download": "Скачать HTML для работы офлайн",
+    "author": "TaiOne созвучно слову «Тайвань». Надеюсь, если вам понравятся эти маленькие инструменты, Тайвань тоже станет вам чуточку ближе.",
+    "warm": "Тёплый",
+    "natural": "Дневной",
+    "cool": "Холодный",
+    "brightness": "Яркость",
+    "temperature": "Цветовая температура",
+    "hide": "Коснитесь света, чтобы скрыть панель",
+    "show": "Показать панель",
+    "power": "Выключить",
+    "on": "Включить",
+    "full": "На весь экран",
+    "exit": "Выйти из полноэкранного режима",
+    "fullError": "Полноэкранный режим недоступен",
+    "sleep": "Экран может погаснуть. Проверьте настройки автоблокировки.",
+    "usage": "Коснитесь светлой области, чтобы скрыть или показать панель. Проведите вверх или вниз для изменения яркости. Кнопка питания делает экран чёрным. Коснитесь экрана для включения.",
+    "maxHint": "Для усиления света увеличьте яркость экрана устройства.",
+    "limits": "Для усиления света увеличьте яркость экрана устройства. Ползунки изменяют только цвет страницы. Значения в кельвинах приблизительны. Когда панель скрыта, приложение старается не давать экрану погаснуть."
+  },
+  "tr": {
+    "name": "Türkçe",
+    "language": "Dil",
+    "auto": "Otomatik",
+    "help": "Yardım",
+    "close": "Kapat",
+    "installApple": "Safari’de Paylaş → Ana Ekrana Ekle → Ekle seçeneklerine dokunun.",
+    "installAndroid": "Chrome’da ⋮ menüsünü açın, Yükle veya Ana ekrana ekle seçeneğine dokunun ve talimatları izleyin.",
+    "download": "Çevrimdışı HTML dosyasını indir",
+    "author": "TaiOne, Tayvan gibi okunuyor. Umarım bu küçük araçları beğenir ve Tayvan’ı da biraz daha seversiniz.",
+    "warm": "Sıcak",
+    "natural": "Doğal",
+    "cool": "Soğuk",
+    "brightness": "Parlaklık",
+    "temperature": "Renk sıcaklığı",
+    "hide": "Denetimleri gizlemek için ışığa dokunun",
+    "show": "Denetimleri göster",
+    "power": "Kapat",
+    "on": "Aç",
+    "full": "Tam ekran",
+    "exit": "Tam ekrandan çık",
+    "fullError": "Tam ekran kullanılamıyor",
+    "sleep": "Ekran kapanabilir. Cihazın otomatik kilit ayarını kontrol edin.",
+    "usage": "Denetimleri gizlemek veya göstermek için ışığa dokunun. Parlaklığı ayarlamak için yukarı veya aşağı kaydırın. Güç düğmesi ekranı karartır. Açmak için dokunun.",
+    "maxHint": "Daha fazla ışık için cihazın ekran parlaklığını artırın.",
+    "limits": "Daha fazla ışık için cihazın ekran parlaklığını artırın. Kaydırıcılar yalnızca sayfa rengini değiştirir. Kelvin değerleri yaklaşıktır. Denetimler gizliyken uygulama ekranı açık tutmaya çalışır."
+  },
+  "ar": {
+    "name": "العربية",
+    "language": "اللغة",
+    "auto": "تلقائي",
+    "help": "المساعدة",
+    "close": "إغلاق",
+    "installApple": "في Safari اختر مشاركة ← إضافة إلى الشاشة الرئيسية ← إضافة.",
+    "installAndroid": "في Chrome، افتح قائمة ⋮ واختر «تثبيت» أو «إضافة إلى الشاشة الرئيسية»، ثم اتبع التعليمات.",
+    "download": "تنزيل ملف HTML للعمل دون اتصال",
+    "author": "يُشبه نطق TaiOne اسم تايوان. إذا أعجبتك هذه الأدوات الصغيرة، فأتمنى أن تحبّ تايوان أكثر قليلًا أيضًا.",
+    "warm": "دافئ",
+    "natural": "طبيعي",
+    "cool": "بارد",
+    "brightness": "السطوع",
+    "temperature": "حرارة اللون",
+    "hide": "المس الضوء لإخفاء عناصر التحكم",
+    "show": "إظهار عناصر التحكم",
+    "power": "إطفاء",
+    "on": "تشغيل",
+    "full": "ملء الشاشة",
+    "exit": "الخروج من ملء الشاشة",
+    "fullError": "وضع ملء الشاشة غير متاح",
+    "sleep": "قد تنطفئ الشاشة. تحقّق من إعداد القفل التلقائي للجهاز.",
+    "usage": "المس الضوء لإظهار عناصر التحكم أو إخفائها. اسحب لأعلى أو لأسفل لضبط السطوع. زر التشغيل يجعل الشاشة سوداء. المسها لإعادة الإضاءة.",
+    "maxHint": "لزيادة الإضاءة ارفع سطوع شاشة الجهاز.",
+    "limits": "لزيادة الإضاءة ارفع سطوع شاشة الجهاز. تغيّر أشرطة التمرير لون الصفحة فقط. قيم كلفن تقريبية. يحاول التطبيق إبقاء الشاشة مضاءة عند إخفاء عناصر التحكم."
+  },
+  "hi": {
+    "name": "हिन्दी",
+    "language": "भाषा",
+    "auto": "स्वचालित",
+    "help": "सहायता",
+    "close": "बंद करें",
+    "installApple": "Safari में शेयर करें → होम स्क्रीन पर जोड़ें → जोड़ें पर टैप करें।",
+    "installAndroid": "Chrome में ⋮ मेन्यू खोलें, इंस्टॉल करें या होम स्क्रीन पर जोड़ें चुनें और निर्देशों का पालन करें।",
+    "download": "ऑफ़लाइन इस्तेमाल के लिए HTML डाउनलोड करें",
+    "author": "TaiOne सुनने में ताइवान जैसा लगता है। उम्मीद है कि अगर आपको ये छोटे-छोटे टूल पसंद आएँ, तो ताइवान भी थोड़ा और प्यारा लगेगा।",
+    "warm": "गर्म",
+    "natural": "प्राकृतिक",
+    "cool": "ठंडी",
+    "brightness": "चमक",
+    "temperature": "रंग का तापमान",
+    "hide": "कंट्रोल छिपाने के लिए रोशनी पर टैप करें",
+    "show": "कंट्रोल दिखाएँ",
+    "power": "बंद करें",
+    "on": "चालू करें",
+    "full": "पूरी स्क्रीन",
+    "exit": "पूरी स्क्रीन से बाहर निकलें",
+    "fullError": "पूरी स्क्रीन उपलब्ध नहीं है",
+    "sleep": "स्क्रीन बंद हो सकती है। डिवाइस की ऑटो-लॉक सेटिंग जाँचें।",
+    "usage": "कंट्रोल छिपाने या दिखाने के लिए रोशनी पर टैप करें। चमक बदलने के लिए ऊपर या नीचे स्वाइप करें। पावर बटन से स्क्रीन काली हो जाती है। फिर से चालू करने के लिए टैप करें।",
+    "maxHint": "ज़्यादा रोशनी के लिए डिवाइस की स्क्रीन की चमक बढ़ाएँ।",
+    "limits": "ज़्यादा रोशनी के लिए डिवाइस की स्क्रीन की चमक बढ़ाएँ। स्लाइडर सिर्फ़ पेज का रंग बदलते हैं। केल्विन के मान अनुमानित हैं। कंट्रोल छिपे होने पर ऐप स्क्रीन को चालू रखने की कोशिश करता है।"
+  },
+  "bn": {
+    "name": "বাংলা",
+    "language": "ভাষা",
+    "auto": "স্বয়ংক্রিয়",
+    "help": "সহায়তা",
+    "close": "বন্ধ করুন",
+    "installApple": "Safari-তে শেয়ার → হোম স্ক্রিনে যোগ করুন → যোগ করুন চাপুন।",
+    "installAndroid": "Chrome-এ ⋮ মেনু খুলুন, ইনস্টল করুন বা হোম স্ক্রিনে যোগ করুন বেছে নিন এবং নির্দেশনা অনুসরণ করুন।",
+    "download": "অফলাইনে ব্যবহারের জন্য HTML ডাউনলোড করুন",
+    "author": "TaiOne নামটি শুনতে তাইওয়ানের মতো। আশা করি এই ছোট ছোট টুলগুলো আপনার ভালো লাগলে তাইওয়ানকেও আরেকটু বেশি ভালো লাগবে।",
+    "warm": "উষ্ণ",
+    "natural": "প্রাকৃতিক",
+    "cool": "শীতল",
+    "brightness": "উজ্জ্বলতা",
+    "temperature": "রঙের তাপমাত্রা",
+    "hide": "নিয়ন্ত্রণ লুকাতে আলোতে ট্যাপ করুন",
+    "show": "নিয়ন্ত্রণ দেখান",
+    "power": "বন্ধ করুন",
+    "on": "চালু করুন",
+    "full": "পূর্ণ স্ক্রিন",
+    "exit": "পূর্ণ স্ক্রিন থেকে বের হন",
+    "fullError": "পূর্ণ স্ক্রিন উপলব্ধ নেই",
+    "sleep": "স্ক্রিন বন্ধ হতে পারে। ডিভাইসের অটো-লক সেটিং দেখুন।",
+    "usage": "নিয়ন্ত্রণ লুকাতে বা দেখাতে আলোতে ট্যাপ করুন। উজ্জ্বলতা বদলাতে উপরে বা নিচে সোয়াইপ করুন। পাওয়ার বোতামে স্ক্রিন কালো হয়। আবার চালু করতে ট্যাপ করুন।",
+    "maxHint": "আরও আলোর জন্য ডিভাইসের স্ক্রিনের উজ্জ্বলতা বাড়ান।",
+    "limits": "আরও আলোর জন্য ডিভাইসের স্ক্রিনের উজ্জ্বলতা বাড়ান। স্লাইডার শুধু পৃষ্ঠার রং বদলায়। কেলভিনের মান আনুমানিক। নিয়ন্ত্রণ লুকানো থাকলে অ্যাপ স্ক্রিন চালু রাখার চেষ্টা করে।"
+  },
+  "id": {
+    "name": "Bahasa Indonesia",
+    "language": "Bahasa",
+    "auto": "Otomatis",
+    "help": "Bantuan",
+    "close": "Tutup",
+    "installApple": "Di Safari, ketuk Bagikan → Tambah ke Layar Utama → Tambah.",
+    "installAndroid": "Di Chrome, buka menu ⋮, pilih Instal atau Tambahkan ke layar utama, lalu ikuti petunjuknya.",
+    "download": "Unduh HTML untuk penggunaan offline",
+    "author": "TaiOne terdengar seperti Taiwan. Jika Anda menyukai alat-alat kecil ini, semoga Anda juga makin menyukai Taiwan.",
+    "warm": "Hangat",
+    "natural": "Alami",
+    "cool": "Dingin",
+    "brightness": "Kecerahan",
+    "temperature": "Suhu warna",
+    "hide": "Ketuk cahaya untuk menyembunyikan kontrol",
+    "show": "Tampilkan kontrol",
+    "power": "Matikan",
+    "on": "Nyalakan",
+    "full": "Layar penuh",
+    "exit": "Keluar dari layar penuh",
+    "fullError": "Layar penuh tidak tersedia",
+    "sleep": "Layar mungkin mati. Periksa pengaturan kunci otomatis perangkat.",
+    "usage": "Ketuk cahaya untuk menampilkan atau menyembunyikan kontrol. Usap ke atas atau bawah untuk mengatur kecerahan. Tombol daya menghitamkan layar. Ketuk untuk menyalakan kembali.",
+    "maxHint": "Untuk cahaya lebih terang, naikkan kecerahan layar perangkat.",
+    "limits": "Untuk cahaya lebih terang, naikkan kecerahan layar perangkat. Penggeser hanya mengubah warna halaman. Nilai kelvin adalah perkiraan. Saat kontrol disembunyikan, aplikasi mencoba menjaga layar tetap menyala."
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn",
+    "close": "Đóng",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "warm": "Ấm",
+    "natural": "Tự nhiên",
+    "cool": "Lạnh",
+    "brightness": "Độ sáng",
+    "temperature": "Nhiệt độ màu",
+    "hide": "Chạm vào vùng sáng để ẩn bảng điều khiển",
+    "show": "Hiện bảng điều khiển",
+    "power": "Tắt",
+    "on": "Bật",
+    "full": "Toàn màn hình",
+    "exit": "Thoát toàn màn hình",
+    "fullError": "Không thể dùng toàn màn hình",
+    "sleep": "Màn hình có thể tắt. Hãy kiểm tra cài đặt tự động khóa của thiết bị.",
+    "usage": "Chạm vào vùng sáng để ẩn hoặc hiện bảng điều khiển. Vuốt lên xuống để chỉnh độ sáng. Nút nguồn làm màn hình chuyển sang màu đen. Chạm để bật lại.",
+    "maxHint": "Để sáng hơn, hãy tăng độ sáng màn hình của thiết bị.",
+    "limits": "Để sáng hơn, hãy tăng độ sáng màn hình của thiết bị. Thanh trượt chỉ thay đổi màu trang. Giá trị kelvin là gần đúng. Khi ẩn bảng điều khiển, ứng dụng cố gắng giữ màn hình luôn sáng."
+  },
+  "th": {
+    "name": "ไทย",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "warm": "อุ่น",
+    "natural": "ธรรมชาติ",
+    "cool": "เย็น",
+    "brightness": "ความสว่าง",
+    "temperature": "อุณหภูมิสี",
+    "hide": "แตะพื้นที่สว่างเพื่อซ่อนแผงควบคุม",
+    "show": "แสดงแผงควบคุม",
+    "power": "ปิดไฟ",
+    "on": "เปิดไฟ",
+    "full": "เต็มหน้าจอ",
+    "exit": "ออกจากโหมดเต็มหน้าจอ",
+    "fullError": "ใช้โหมดเต็มหน้าจอไม่ได้",
+    "sleep": "หน้าจออาจดับ โปรดตรวจสอบการตั้งค่าล็อกอัตโนมัติของอุปกรณ์",
+    "usage": "แตะพื้นที่สว่างเพื่อซ่อนหรือแสดงแผงควบคุม ปัดขึ้นหรือลงเพื่อปรับความสว่าง กดปุ่มเปิดปิดเพื่อให้หน้าจอเป็นสีดำ แตะเพื่อเปิดอีกครั้ง",
+    "maxHint": "หากต้องการแสงเพิ่ม ให้เพิ่มความสว่างหน้าจอของอุปกรณ์",
+    "limits": "หากต้องการแสงเพิ่ม ให้เพิ่มความสว่างหน้าจอของอุปกรณ์ แถบเลื่อนจะเปลี่ยนเฉพาะสีของหน้าเว็บ ค่าเคลวินเป็นค่าประมาณ เมื่อซ่อนแผงควบคุม แอปจะพยายามให้หน้าจอเปิดอยู่"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base, ...parts] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (base === 'zh') {
+    if (parts.includes('hant')) return 'zh-TW';
+    if (parts.includes('hans')) return 'zh-CN';
+    return parts.some(part => ['tw', 'hk', 'mo'].includes(part)) ? 'zh-TW' : 'zh-CN';
+  }
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const root = document.documentElement;
+const main = document.querySelector('main');
+const theme = document.querySelector('meta[name=theme-color]');
+const dialog = document.querySelector('dialog');
+const language = el('language');
+const screenButton = el('screen');
+const brightness = el('brightness');
+const temperature = el('temperature');
+const presets = document.querySelectorAll('[data-k]');
+const storageKey = 'webFillLight.language';
+const lightKey = 'webFillLight.light';
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+let t;
+let mode = 'controls';
+let noticeTimer;
+
+try {
+  choice ||= matchLanguage(localStorage.getItem('archive:webFillLight:v001:' + storageKey));
+  const saved = JSON.parse(localStorage.getItem('archive:webFillLight:v001:' + lightKey));
+  if (Number.isInteger(saved?.level) && saved.level >= 1 && saved.level <= 100 &&
+      Number.isInteger(saved.k) && saved.k >= 2500 && saved.k <= 7500 && saved.k % 100 === 0) {
+    brightness.value = saved.level;
+    temperature.value = saved.k;
+  }
+} catch { /* Private browsing and file URLs may restrict storage. */ }
+
+function saveLight() {
+  try {
+    localStorage.setItem('archive:webFillLight:v001:' + lightKey, JSON.stringify({ level: +brightness.value, k: +temperature.value }));
+  } catch {}
+}
+
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function label(id, text) {
+  el(id).setAttribute('aria-label', text);
+  el(id).title = text;
+}
+
+function updateFullscreen() {
+  const full = !!document.fullscreenElement;
+  el('full').hidden = !document.fullscreenEnabled;
+  el('full').setAttribute('aria-pressed', String(full));
+  label('full', full ? t.exit : t.full);
+  el('full').querySelector('path').setAttribute('d', full
+    ? 'M9 3v6H3m12-6v6h6M9 21v-6H3m12 6v-6h6'
+    : 'M3 9V4a1 1 0 0 1 1-1h5m6 0h5a1 1 0 0 1 1 1v5m0 6v5a1 1 0 0 1-1 1h-5m-6 0H4a1 1 0 0 1-1-1v-5');
+}
+
+function translate() {
+  const code = choice || detectLanguage(navigator.languages, navigator.language);
+  t = messages[code];
+  root.lang = code;
+  root.dir = code === 'ar' ? 'rtl' : 'ltr';
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close', 'power']) label(id, t[id]);
+  for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+  updateFullscreen();
+  screenButton.setAttribute('aria-label', t[mode === 'controls' ? 'hide' : mode === 'off' ? 'on' : 'show']);
+}
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem('archive:webFillLight:v001:' + storageKey, choice);
+    else localStorage.removeItem('archive:webFillLight:v001:' + storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => { dialog.showModal(); dialog.scrollTop = 0; };
+
+function notify(message = '') {
+  clearTimeout(noticeTimer);
+  el('notice').textContent = message;
+  if (message) noticeTimer = setTimeout(() => notify(), 3200);
+}
+document.addEventListener('fullscreenchange', updateFullscreen);
+el('full').onclick = async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await root.requestFullscreen();
+  } catch { notify(t.fullError); }
+};
+
+// Approximate display colors. 6500 K at 100% uses every RGB channel at full value.
+const tones = [
+  [2500, 255, 159, 73], [3000, 255, 188, 120], [4000, 255, 220, 180],
+  [5000, 255, 240, 220], [6500, 255, 255, 255], [7000, 222, 237, 255],
+  [7500, 190, 218, 255]
+];
+function lightColor(k, level) {
+  const end = tones.findIndex(stop => stop[0] >= k);
+  const b = tones[end];
+  const a = tones[Math.max(0, end - 1)];
+  const ratio = end ? (k - a[0]) / (b[0] - a[0]) : 0;
+  return [1, 2, 3].map(i => Math.round((a[i] + (b[i] - a[i]) * ratio) * level / 100));
+}
+
+function paint() {
+  const level = +brightness.value;
+  const k = +temperature.value;
+  const rgb = lightColor(k, mode === 'off' ? 0 : level);
+  const color = '#' + rgb.map(v => v.toString(16).padStart(2, '0')).join('');
+  root.style.backgroundColor = theme.content = color;
+  // Choose readable header icons even at intermediate light settings.
+  const linear = rgb.map(c => c <= 10 ? c / 3294.6 : ((c / 255 + .055) / 1.055) ** 2.4);
+  const luminance = .2126 * linear[0] + .7152 * linear[1] + .0722 * linear[2];
+  const dark = luminance < .18;
+  root.classList.toggle('dark', dark);
+  root.classList.toggle('mid', luminance > .075 && luminance < .46);
+  root.style.setProperty('--ink', dark ? '#fff' : luminance < .46 ? '#000' : '#211c17');
+  el('level').textContent = brightness.ariaValueText = level + '%';
+  el('kelvin').textContent = temperature.ariaValueText = k + ' K';
+  brightness.style.setProperty('--pct', ((level - 1) / 99 * 100) + '%');
+  for (const button of presets) button.setAttribute('aria-pressed', String(+button.dataset.k === k));
+}
+
+for (const input of [brightness, temperature]) {
+  input.oninput = paint;
+  input.onchange = () => {
+    saveLight();
+    if (input === brightness && brightness.value === '100') notify(t.maxHint);
+  };
+}
+for (const button of presets) button.onclick = () => {
+  temperature.value = button.dataset.k;
+  paint();
+  saveLight();
+};
+
+// Keep the display awake only while the unobstructed light is in use.
+let lock;
+let pending = false;
+const shouldStayAwake = () => mode === 'light' && !document.hidden;
+async function syncWakeLock() {
+  if (!shouldStayAwake()) {
+    const old = lock;
+    lock = null;
+    if (old) await old.release().catch(() => {});
+    return;
+  }
+  if (pending || lock) return;
+  pending = true;
+  try {
+    const acquired = await navigator.wakeLock.request('screen');
+    if (!shouldStayAwake()) {
+      await acquired.release();
+      return;
+    }
+    lock = acquired;
+    acquired.addEventListener('release', () => {
+      if (lock !== acquired) return;
+      lock = null;
+      if (shouldStayAwake()) notify(t.sleep);
+    });
+  } catch {
+    if (shouldStayAwake()) notify(t.sleep);
+  } finally { pending = false; }
+}
+document.addEventListener('visibilitychange', syncWakeLock);
+window.addEventListener('pageshow', syncWakeLock);
+
+function setMode(next) {
+  mode = next;
+  notify();
+  if (mode === 'controls') delete main.dataset.mode;
+  else main.dataset.mode = mode;
+  screenButton.querySelector(':scope > svg')?.remove();
+  if (mode === 'off') screenButton.append(el('power').firstElementChild.cloneNode(true));
+  screenButton.setAttribute('aria-label', t[mode === 'controls' ? 'hide' : mode === 'off' ? 'on' : 'show']);
+  paint();
+  screenButton.focus({ preventScroll: true });
+  syncWakeLock();
+}
+el('power').onclick = () => setMode('off');
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && mode !== 'controls') setMode('controls');
+});
+
+// A short tap toggles the panel. A vertical drag changes only the light level.
+let drag;
+let moved = false;
+let multiTouch = false;
+screenButton.addEventListener('touchstart', event => {
+  multiTouch = event.touches.length > 1;
+}, { passive: true });
+screenButton.onpointerdown = event => {
+  if (!event.isPrimary || event.button !== 0) return;
+  moved = false;
+  if (mode === 'off') return;
+  drag = { id: event.pointerId, y: event.clientY, level: +brightness.value };
+  screenButton.setPointerCapture(event.pointerId);
+};
+screenButton.onpointermove = event => {
+  if (!drag || event.pointerId !== drag.id) return;
+  const dy = drag.y - event.clientY;
+  if (!moved && Math.abs(dy) < 8) return;
+  moved = true;
+  brightness.value = drag.level + Math.round(dy * 100 / Math.min(innerHeight * .55, 420));
+  paint();
+  if (mode === 'light') notify(el('level').textContent);
+  else if (brightness.value === '100') notify(t.maxHint);
+};
+screenButton.onlostpointercapture = event => {
+  if (event.pointerId !== drag?.id) return;
+  if (moved) {
+    saveLight();
+    if (brightness.value === '100') notify(t.maxHint);
+  }
+  drag = null;
+};
+// A browser may suppress the synthetic click for a tap near the end of a swipe.
+// Handle a single touch directly and cancel its follow-up click.
+screenButton.addEventListener('touchend', event => {
+  if (!event.cancelable || event.touches.length || event.changedTouches.length !== 1) return;
+  event.preventDefault();
+  if (!moved && !multiTouch) toggleScreen();
+}, { passive: false });
+function toggleScreen() {
+  setMode(mode === 'controls' ? 'light' : 'controls');
+}
+screenButton.onclick = event => {
+  if (!moved || !event.detail) toggleScreen();
+};
+translate();
+paint();
+</script>
+<script>
+(function enableDownload() {
+  if (!/^https?:$/.test(location.protocol)) return;
+  const link = document.createElement('a');
+  link.href = location.pathname;
+  link.download = 'webFillLight-' + RELEASE + '.html';
+  link.dataset.text = 'download';
+  link.textContent = messages[document.documentElement.lang].download;
+  document.querySelector('dialog footer')?.prepend(link);
+  document.addEventListener('keydown',event=>{
+    if (event.defaultPrevented || !event.cancelable || event.altKey || event.shiftKey ||
+        event.ctrlKey===event.metaKey || event.key.toLowerCase()!=='s') return;
+    event.preventDefault();
+    if (!event.repeat) link.click();
+  });
+})();
+</script>
+</body>
+</html>
