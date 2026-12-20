@@ -506,7 +506,7 @@ SOFTWARE.</pre></details>
     <p id="photoHint" role="status"></p>
   </dialog>
 <script>
-const RELEASE = 'v011';
+const RELEASE = 'v012';
 </script>
 <script>
 'use strict';
@@ -2685,6 +2685,31 @@ const main = document.querySelector('main');
 const theme = document.querySelector('meta[name=theme-color]');
 const dialog = document.querySelector('dialog');
 const language = el('language');
+
+// Reserve scroll space only while the keyboard covers the bottom of the page.
+if (window.visualViewport) {
+  const view = window.visualViewport;
+  const field = el('hex');
+  let frame;
+  function fitInput() {
+    cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      const editing = document.activeElement === field && view.scale === 1;
+      const covered = editing ? innerHeight - view.height : 0;
+      document.documentElement.style.paddingBottom = covered > 1 ? covered + 'px' : '';
+      if (covered <= 1) return;
+      const row = field.closest('.custom').getBoundingClientRect();
+      const area = row.height + 16 <= view.height ? row : field.getBoundingClientRect();
+      const top = view.offsetTop + 8, bottom = view.offsetTop + view.height - 8;
+      if (area.bottom > bottom) window.scrollBy(0, area.bottom - bottom);
+      else if (area.top < top) window.scrollBy(0, area.top - top);
+    });
+  }
+  field.addEventListener('focus', fitInput);
+  field.addEventListener('blur', fitInput);
+  view.addEventListener('resize', fitInput);
+}
+
 const screenButton = el('screen');
 const brightness = el('brightness');
 const temperature = el('temperature');
