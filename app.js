@@ -79,6 +79,19 @@ function updateFullscreen() {
     : 'M3 9V4a1 1 0 0 1 1-1h5m6 0h5a1 1 0 0 1 1 1v5m0 6v5a1 1 0 0 1-1 1h-5m-6 0H4a1 1 0 0 1-1-1v-5');
 }
 
+function renderRich(node, text) {
+  const parts = String(text || '').split(/\*\*([^*]+)\*\*/g);
+  node.replaceChildren();
+  parts.forEach((part, i) => {
+    if (!part) return;
+    if (i % 2 === 1) {
+      const strong = document.createElement('strong');
+      strong.textContent = part;
+      node.append(strong);
+    } else node.append(document.createTextNode(part));
+  });
+}
+
 function translate() {
   const code = choice || detectLanguage(navigator.languages, navigator.language);
   t = messages[code];
@@ -89,7 +102,9 @@ function translate() {
   language.value = choice || 'auto';
   for (const id of ['language', 'help', 'close', 'power']) label(id, t[id]);
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+  for (const node of document.querySelectorAll('[data-rich]')) renderRich(node, t[node.dataset.rich]);
   el('moreApps').setAttribute('aria-label', t.moreAppsLabel);
+  if (el('shareAppStatus')) el('shareAppStatus').textContent = '';
   for (const id of ['camera', 'custom', 'brightness', 'swap', 'rotate', 'split', 'ratio'])
     label(id, t[id]);
   label('preview', t.camera);
@@ -119,9 +134,40 @@ language.onchange = () => {
 window.addEventListener('languagechange', () => { if (!choice) translate(); });
 el('help').onclick = () => {
   mirror.cancel();
+  if (el('shareAppStatus')) el('shareAppStatus').textContent = '';
   dialog.showModal();
   dialog.scrollTop = 0;
 };
+if (el('shareApp')) {
+  el('shareApp').onclick = async () => {
+    const btn = el('shareApp');
+    const status = el('shareAppStatus');
+    if (btn.disabled) return;
+    const shareUrl = 'https://peterkuo.github.io/fill-light/' + (choice ? '?lang=' + encodeURIComponent(choice) : '');
+    btn.disabled = true;
+    status.textContent = '';
+    try {
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: document.title, url: shareUrl });
+          return;
+        } catch (error) {
+          if (error?.name === 'AbortError') return;
+        }
+      }
+      if (navigator.clipboard?.writeText) {
+        try {
+          await navigator.clipboard.writeText(shareUrl);
+          status.textContent = t.shareCopied;
+          return;
+        } catch { /* Fallback to selectable URL below. */ }
+      }
+      status.textContent = shareUrl;
+    } finally {
+      btn.disabled = false;
+    }
+  };
+}
 
 function notify(message = '') {
   clearTimeout(noticeTimer);

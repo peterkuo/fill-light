@@ -15,7 +15,11 @@ test('18 languages, complete labels and primary language fallback', () => {
   for (const [lang, t] of Object.entries(messages)) {
     assert.equal(detectLanguage([lang]),lang);
     for (const field of Object.keys(messages.en)) assert.ok(t[field]?.trim(),lang+' '+field);
-    for (const [,field] of read('index.html').matchAll(/data-text="([^"]+)"/g)) assert.ok(t[field],field);
+    for (const [,field] of read('index.html').matchAll(/data-(?:text|rich)="([^"]+)"/g)) assert.ok(t[field],field);
+    for (const key of ['usage','controls','privacy','shareHelp','limits']) {
+      assert.match(t[key], /\*\*[^*]+\*\*/, lang + ' ' + key + ' bold');
+      assert.equal((t[key].match(/\*\*/g) || []).length % 2, 0, lang + ' ' + key + ' balanced');
+    }
   }
   assert.equal(detectLanguage(['pl-PL','pt-BR']),'en');
   assert.equal(detectLanguage(['zh-Hant-CN']),'zh-TW');
@@ -48,9 +52,12 @@ test('one portable file with same version and full license', () => {
   assert.doesNotMatch(read('style.css'),/@import\b|url\(/i);
   assert.match(read('index.html'), /href="\.\/offline.html" download=/);
   assert.match(read('index.html'), /<small class="release" dir="ltr"><span id="version"><\/span> <span class="byline">by TaiOne<\/span><\/small>/);
+  assert.match(read('index.html'), /<dialog\b[^>]*aria-labelledby="guide"[\s\S]*?<form method="dialog">[\s\S]*?<\/form>\s*<div class="share-app">\s*<button id="shareApp"/);
   for (const [lang, t] of Object.entries(messages)) {
     assert.ok(t.moreApps.includes('TaiOne'), lang + ' moreApps');
     assert.ok(t.moreAppsLabel.includes('TaiOne'), lang + ' moreAppsLabel');
+    assert.ok(t.shareApp?.trim(), lang + ' shareApp');
+    assert.ok(t.shareCopied?.trim(), lang + ' shareCopied');
   }
 });
 
@@ -623,6 +630,10 @@ test('browser launches advance independently from installed windows, including o
   assert.match(await open('?__launch=installed'),/__assets=installed.*1$/);
   assert.equal(checks,2);
   assert.match(await open('?__launch=browser'),/__assets=browser.*3$/);
+  const fromDir = await open('?from=webApps&lang=zh-TW');
+  assert.match(fromDir,/__assets=browser.*3$/);
+  assert.match(fromDir,/window\.__fromWebApps=true/);
+  assert.match(fromDir,/searchParams\.delete\("from"\)/);
   assert.deepEqual(state,{manual:1,browser:3});
 });
 

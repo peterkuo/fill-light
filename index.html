@@ -159,11 +159,15 @@
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
-    <p data-text="usage"></p>
-    <p data-text="controls"></p>
-    <p data-text="privacy"></p>
-    <p data-text="shareHelp"></p>
-    <p data-text="limits"></p>
+    <div class="share-app">
+      <button id="shareApp" type="button" data-text="shareApp">Share this app</button>
+      <span id="shareAppStatus" role="status" aria-live="polite"></span>
+    </div>
+    <p data-rich="usage"></p>
+    <p data-rich="controls"></p>
+    <p data-rich="privacy"></p>
+    <p data-rich="shareHelp"></p>
+    <p data-rich="limits"></p>
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <p data-text="browserUpdates"></p>

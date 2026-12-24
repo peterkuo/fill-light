@@ -12,8 +12,16 @@ function updateCanonical() {
 updateCanonical();
 document.getElementById('language').addEventListener('change', updateCanonical);
 
-const installedMode = navigator.standalone === true ||
-  (typeof matchMedia === 'function' && matchMedia('(display-mode: standalone), (display-mode: minimal-ui)').matches);
+const launchParams = new URLSearchParams(location.search);
+const fromDirectory = window.__fromWebApps === true || launchParams.get('from') === 'webApps';
+if (location.protocol !== 'file:' && (launchParams.has('from') || launchParams.has('__launch'))) {
+  const cleanUrl = new URL(location.href);
+  cleanUrl.searchParams.delete('from');
+  cleanUrl.searchParams.delete('__launch');
+  history.replaceState(history.state, '', cleanUrl.href);
+}
+const installedMode = !fromDirectory && (navigator.standalone === true ||
+  (typeof matchMedia === 'function' && matchMedia('(display-mode: standalone), (display-mode: minimal-ui)').matches));
 if ('serviceWorker' in navigator && location.protocol !== 'file:') {
   const button = document.getElementById('update');
   const status = document.getElementById('updateStatus');

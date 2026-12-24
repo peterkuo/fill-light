@@ -92,7 +92,13 @@ Edge 模擬手機、平板直橫向與安全區，測過重開、復線不換版
   - 本機預覽：`node tools/preview.mjs 4185` 開啟 `http://127.0.0.1:4185/`。
   - 靜態掃描＋Windows 無頭 Edge（CDP）：10 支 JS 語法 OK、64 個 ID 無重複、14 個相對引用存在、`preview.mjs` 放行完整、0 `console.error` / `pageerror` / 失敗請求；`1280×800`（en）、`390×844`（zh-TW 分屏、en 單色、ar RTL）、`360×640`（zh-TW 分屏）無水平溢位、標頭無重疊且主按鍵 ≥ 44px；問號對話框與 `offline.html`（`file://`）正常；neon 分屏、HEX `FFCC88`、收藏、切語系、隱藏／關燈恢復與 `localStorage` 重整還原通過。
 - **已知限制與待討論（下一步）**：
-  - **R053 分享此工具按鈕**：目前僅自拍鏡照片預覽含 `sharePhoto`（分享 JPEG），無分享 App 網址按鈕。本工具屬「純個人即時工具」，建議將分享此工具放「？」說明頁頂端顯眼處，不增加主頁按鈕。
-  - **R034 說明分段與粗體**：目前「？」說明文字為純文字段落，待確認是否拆分並於 18 語系標註重點粗體。
-  - **舊名遺留**：`mirror.js` 照片下載檔名仍為 `webFillLight-<ts>.jpg`，`docs/RIGHTS.md` / `docs/HISTORY.md` 仍含部分舊名紀錄，待確認是否調整（儲存鍵與歷史隔離前綴維持不變）。
   - **實機待測**：iPhone/iPad Safari 與 Android 手機/平板 Chrome 的相機權限與裁切、原生分享選單、鍵盤動畫、Wake Lock、主畫面安裝與雙快取離線冷啟動、實體 `⌘S` 及 18 語系母語校對。
+
+## v017 · 補齊 R053 分享鍵、R034 說明粗體、R037 清單入口更新與照片檔名統一
+
+- **已修補項目（`v016` → `v017`）**：
+  - **R053 分享此工具**：依「純個人即時工具」歸類，將 `#shareApp` 置於「？」說明頁頂端（不增加主頁按鈕，與自拍鏡照片預覽 `sharePhoto` 區隔），分享乾淨正式站網址（帶手選 `?lang=`、不帶本機或私人參數），優先呼叫 `navigator.share`，失敗回退 `navigator.clipboard.writeText` 與可選取純文字網址；補齊 18 語系 `shareApp` / `shareCopied`。
+  - **R034 說明分段與重點粗體**：5 段使用說明以 `data-rich`＋純 DOM `renderRich()` 解析 `**重點**` 渲染 `<strong>`（零 `innerHTML`），18 語系均已加粗關鍵動作與重要條件並納入測試。
+  - **R037 清單入口優先於顯示模式**：`sw.js` 與 `site.js` 辨識 `from=webApps`，強制走 `browser` 快取、不觸碰 `manual`（installed）快取、載入後移除 `from` 與 `__launch` 內部參數。
+  - **照片檔名統一**：`mirror.js` 自拍下載檔名由 `webFillLight-<ts>.jpg` 統一為 `fill-light-<ts>.jpg`（保留原有 `webFillLight.*` 偏好儲存鍵與 `archive:webFillLight:` 歷史封存前綴）。
+  - 重建 `offline.html`，`node --test tools/verify.mjs` 32/32 PASS（新增 R053、R034、R037 斷言）。

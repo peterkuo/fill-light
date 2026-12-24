@@ -112,6 +112,17 @@ dialog {
 dialog::backdrop { background: #24190c65 }
 form { padding-block: 12px 6px; position: sticky; top: 0; background: inherit }
 #close { font-size: 1.65rem; background: #ede6dc }
+.share-app { display: grid; gap: 6px; margin: 4px 0 12px }
+#shareApp {
+  display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px;
+  padding: 10px 14px; border-radius: 14px; background: #ede6dc; color: #262421;
+  font-weight: 600; text-align: center; overflow-wrap: anywhere;
+}
+#shareApp:disabled { opacity: .6 }
+#shareAppStatus:not(:empty) {
+  display: block; font-size: .88rem; color: #5b5248; overflow-wrap: anywhere;
+  user-select: text; -webkit-user-select: text;
+}
 h2 { font-size: 1.3rem }
 h3 { margin-bottom: .25rem; font-size: 1rem }
 p { margin-top: .35rem }

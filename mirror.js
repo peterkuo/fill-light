@@ -66,7 +66,7 @@ function createPhotoActions(el) {
     render();
   }
   function prepare(blob, url) {
-    const name = 'webFillLight-' + Date.now() + '.jpg';
+    const name = 'fill-light-' + Date.now() + '.jpg';
     for (const link of [download, direct]) {
       link.setAttribute('href', url);
       link.download = name;

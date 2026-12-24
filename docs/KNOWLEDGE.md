@@ -5,10 +5,7 @@
 
 ## ⚠️ 待裁決衝突／待確認是否過時
 
-- R053 分享此工具按鈕位置（建議歸類為純個人即時工具，置於「？」說明頁頂端，不增主頁按鈕，與自拍鏡照片預覽的 `sharePhoto` 區隔）。
-- R034「？」使用說明按主題分段並加粗重點（目前 18 語系為純文字段落）。
-- 自拍鏡照片下載檔名仍為 `webFillLight-<ts>.jpg`（`mirror.js`），待確認是否隨更名調整為 `fill-light-`。
-- `docs/RIGHTS.md`、`docs/HISTORY.md` 內部分敘述仍沿用更名前的 `webFillLight` 名稱。
+（目前無；R053、R034、R037 與照片下載檔名均已於 v017 定案並落實，歷史文件沿用當時名稱追溯）
 
 ## 🏛️ 第一層：憲法原則（不可動底線）
 
@@ -28,7 +25,8 @@
 - `2026-12-20`｜雙快取隔離更新（v008）｜一般分頁自動查版（`browser` cache），主畫面獨立視窗維持手動更新（`manual` cache）；啟用時只補回缺少的 `versions.js`（v011）。
 - `2026-12-20`｜正式站統計（v009）｜僅在 `https://peterkuo.github.io/fill-light/` 連線可見時以 GoatCounter 計數端點傳固定路徑與隨機防快取值，排除參數、預覽與離線版。
 - `2026-12-21`｜直接更名（v014–v015）｜由 `webFillLight` 移至 `/fill-light/`，保留 Git 歷史與舊儲存鍵，README 補上 `/webApps/` 回程連結。
-- `2026-12-25`｜R042 署名與封存白名單（v016 本機未提交）｜頂部採 `v016 by TaiOne` 純文字可選取署名；「？」底部放 `id="moreApps"` 原生連結；`tools/history.mjs` 與 `tools/verify.mjs` 僅白名單放行該單一外部連結。
+- `2026-12-25`｜R042 署名與封存白名單（v016）｜頂部採 `v016 by TaiOne` 純文字可選取署名；「？」底部放 `id="moreApps"` 原生連結；`tools/history.mjs` 與 `tools/verify.mjs` 僅白名單放行該單一外部連結。
+- `2026-12-25`｜R053 / R034 / R037 與檔名統一（v017）｜歸類純個人即時工具，將「分享此工具」`#shareApp` 置於「？」頂端（不增主頁按鈕，分享乾淨正式站網址，回退剪貼簿與可選取純文字）；5 段使用說明改以安全 `renderRich()` 解析 `**重點**` 為 `<strong>`（不用 `innerHTML`）；`sw.js`／`site.js` 接入 R037 `from=webApps` 優先走 `browser` 快取並移除內部參數；照片下載檔名統一為 `fill-light-<ts>.jpg`。
 
 ### 踩坑與解法（防重踩）
 - `2026-12-18`｜無頭 Edge 冷啟動 `Canvas.toBlob` 偶發逾時（>6s）｜v004 改為單次擷取＋1200ms 未完成、回空值或拋錯時改走同步 `toDataURL` 備援；取消或切背景須清除計時器並驗證 ticket。
