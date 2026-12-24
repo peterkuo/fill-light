@@ -89,6 +89,7 @@ function translate() {
   language.value = choice || 'auto';
   for (const id of ['language', 'help', 'close', 'power']) label(id, t[id]);
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
+  el('moreApps').setAttribute('aria-label', t.moreAppsLabel);
   for (const id of ['camera', 'custom', 'brightness', 'swap', 'rotate', 'split', 'ratio'])
     label(id, t[id]);
   label('preview', t.camera);

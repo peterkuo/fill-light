@@ -73,3 +73,26 @@ Edge 模擬手機、平板直橫向與安全區，測過重開、復線不換版
 ## v014 · 直接更名
 
 - webFillLight 移至 [fill-light](https://peterkuo.github.io/fill-light/)，保留 Git 歷史、舊版封存與原有偏好儲存鍵。舊圖示可能需要從新網址重新加入主畫面。後續使用新專案名稱，較早的紀錄沿用當時路徑。
+
+## v015 · 公開目錄連結
+
+- 補上 `/webApps/` 公開目錄連結（提交 `a18faf9`，目前 `origin/main` 基準）。
+
+## v016 · R042 署名與公開清單連結、知識庫建置與收尾發布
+
+- **查核範圍**：2026-12-25 規範檢查與發行前自動化驗證（比對 `webapp-kit` `design.md`、`legal.md`、`publishing.md` 及 `docs/KNOWLEDGE.md`）。
+- **已修補項目（`v015` → `v016`）**：
+  - 補齊 R042：頂列顯示純文字可選取複製之 `v016 by TaiOne`（`#version` 獨立保留 `v016`，`main` 維持 `user-select: none` 而 `.release` 覆寫為 `user-select: text`、`display: inline` 與真實空白字元，修正 `h1 > span` 以免窄螢幕隱藏版號署名，363–410px 隱藏 `.mark` 以避免 390px 英文版擠壓）。
+  - 問號說明 `<footer>` 底部新增原生連結 `id="moreApps"` 指向 `https://peterkuo.github.io/webApps/`（`target="_blank" rel="noopener noreferrer"`，含 18 語系 `moreApps` 與 `moreAppsLabel` 無障礙標籤，觸控高 ≥ 44px）。
+  - 同步更新 `tools/history.mjs` 與 `tools/verify.mjs` 精準白名單放行單一 R042 `moreApps` 連結（仍阻擋其他外部 `href`/`src`），並於 `tools/history.test.mjs` 增測阻擋其他外部連結；重建 `offline.html`。
+  - 依 `webapp-kit/template/docs/KNOWLEDGE.md` 新建 `docs/KNOWLEDGE.md`（42 行，三層結構含憲法／決策／踩坑）。
+  - 已向共通規範立案登記提案 **`R056`**（rev 1，回條 `id: 2728`）：建議將 R042 頂列署名的真實空白複製、獨立選字與窄螢幕防誤藏納入驗收細則與範本。
+- **如何測試與已測結果**：
+  - 單元測試：`node tools/offline.mjs` 後執行 `node --test tools/verify.mjs`（32/32 PASS，含 18 語系、history 隔離、R042、GoatCounter、雙快取）。
+  - 本機預覽：`node tools/preview.mjs 4185` 開啟 `http://127.0.0.1:4185/`。
+  - 靜態掃描＋Windows 無頭 Edge（CDP）：10 支 JS 語法 OK、64 個 ID 無重複、14 個相對引用存在、`preview.mjs` 放行完整、0 `console.error` / `pageerror` / 失敗請求；`1280×800`（en）、`390×844`（zh-TW 分屏、en 單色、ar RTL）、`360×640`（zh-TW 分屏）無水平溢位、標頭無重疊且主按鍵 ≥ 44px；問號對話框與 `offline.html`（`file://`）正常；neon 分屏、HEX `FFCC88`、收藏、切語系、隱藏／關燈恢復與 `localStorage` 重整還原通過。
+- **已知限制與待討論（下一步）**：
+  - **R053 分享此工具按鈕**：目前僅自拍鏡照片預覽含 `sharePhoto`（分享 JPEG），無分享 App 網址按鈕。本工具屬「純個人即時工具」，建議將分享此工具放「？」說明頁頂端顯眼處，不增加主頁按鈕。
+  - **R034 說明分段與粗體**：目前「？」說明文字為純文字段落，待確認是否拆分並於 18 語系標註重點粗體。
+  - **舊名遺留**：`mirror.js` 照片下載檔名仍為 `webFillLight-<ts>.jpg`，`docs/RIGHTS.md` / `docs/HISTORY.md` 仍含部分舊名紀錄，待確認是否調整（儲存鍵與歷史隔離前綴維持不變）。
+  - **實機待測**：iPhone/iPad Safari 與 Android 手機/平板 Chrome 的相機權限與裁切、原生分享選單、鍵盤動畫、Wake Lock、主畫面安裝與雙快取離線冷啟動、實體 `⌘S` 及 18 語系母語校對。

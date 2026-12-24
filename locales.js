@@ -83,7 +83,9 @@ const messages = {
     "downloadHint": "Find the JPEG in Downloads.",
     "shareError": "Can’t share. Use Save photo to download the JPEG.",
     "shareHelp": "Where supported, tap Share to send the JPEG to an app you choose. You can also press and hold the photo.",
-    "photoError": "Couldn’t take a photo. Try again."
+    "photoError": "Couldn’t take a photo. Try again.",
+    "moreApps": "View more apps by TaiOne ↗",
+    "moreAppsLabel": "View more apps by TaiOne (opens in a new tab)"
   },
   "zh-TW": {
     "browserUpdates": "連網開啟或重新載入時，瀏覽器會自動檢查並套用新版。",
@@ -167,7 +169,9 @@ const messages = {
     "downloadHint": "儲存後可在「下載項目」找到 JPEG。",
     "shareError": "無法分享，請點「儲存照片」下載 JPEG。",
     "shareHelp": "支援時，點分享圖示可將 JPEG 傳給你選的 App。也可以長按照片查看儲存選項。",
-    "photoError": "拍照失敗，請再試一次。"
+    "photoError": "拍照失敗，請再試一次。",
+    "moreApps": "查看 TaiOne 的其他應用程式 ↗",
+    "moreAppsLabel": "查看 TaiOne 的其他應用程式（另開分頁）"
   },
   "zh-CN": {
     "browserUpdates": "浏览器每次打开时自动检查并更新。",
@@ -251,7 +255,9 @@ const messages = {
     "downloadHint": "保存后可在下载目录找到 JPEG。",
     "shareError": "无法分享，请点“保存照片”下载 JPEG。",
     "shareHelp": "设备支持时，轻点分享图标将 JPEG 发送到你选择的应用。也可长按照片查看保存选项。",
-    "photoError": "拍照失败，请重试。"
+    "photoError": "拍照失败，请重试。",
+    "moreApps": "查看 TaiOne 的其他应用 ↗",
+    "moreAppsLabel": "查看 TaiOne 的其他应用（新标签页打开）"
   },
   "ja": {
     "browserUpdates": "ブラウザでは開くたびに更新を確認します。",
@@ -335,7 +341,9 @@ const messages = {
     "downloadHint": "保存した JPEG はダウンロード先にあります。",
     "shareError": "共有できません。「写真を保存」でダウンロードできます。",
     "shareHelp": "対応端末では共有ボタンから選んだアプリに JPEG を送れます。写真の長押しでも保存方法を確認できます。",
-    "photoError": "撮影できませんでした。もう一度お試しください。"
+    "photoError": "撮影できませんでした。もう一度お試しください。",
+    "moreApps": "TaiOne の他のアプリを見る ↗",
+    "moreAppsLabel": "TaiOne の他のアプリを見る（新しいタブで開く）"
   },
   "ko": {
     "browserUpdates": "브라우저에서는 열 때마다 업데이트를 확인합니다.",
@@ -419,7 +427,9 @@ const messages = {
     "downloadHint": "저장한 JPEG는 다운로드 폴더에서 찾을 수 있습니다.",
     "shareError": "공유할 수 없습니다. 사진 저장을 눌러 다운로드하세요.",
     "shareHelp": "지원 기기에서는 공유 버튼으로 선택한 앱에 JPEG를 보낼 수 있습니다. 사진을 길게 눌러 저장 옵션을 확인하세요.",
-    "photoError": "촬영하지 못했습니다. 다시 시도하세요."
+    "photoError": "촬영하지 못했습니다. 다시 시도하세요.",
+    "moreApps": "TaiOne의 다른 앱 보기 ↗",
+    "moreAppsLabel": "TaiOne의 다른 앱 보기 (새 탭에서 열기)"
   },
   "es": {
     "browserUpdates": "El navegador busca actualizaciones al abrir la página.",
@@ -503,7 +513,9 @@ const messages = {
     "downloadHint": "Busca el JPEG en Descargas.",
     "shareError": "No se pudo compartir. Pulsa Guardar foto para descargar.",
     "shareHelp": "Si es compatible, pulsa Compartir para enviar el JPEG a la app que elijas. También puedes mantener pulsada la foto.",
-    "photoError": "No se pudo tomar la foto. Inténtalo de nuevo."
+    "photoError": "No se pudo tomar la foto. Inténtalo de nuevo.",
+    "moreApps": "Ver más aplicaciones de TaiOne ↗",
+    "moreAppsLabel": "Ver más aplicaciones de TaiOne (se abre en una pestaña nueva)"
   },
   "pt": {
     "browserUpdates": "O navegador procura atualizações ao abrir a página.",
@@ -587,7 +599,9 @@ const messages = {
     "downloadHint": "Procure o JPEG em Downloads.",
     "shareError": "Não foi possível compartilhar. Toque em Salvar foto para baixar.",
     "shareHelp": "Se disponível, toque em Compartilhar para enviar o JPEG ao app que escolher. Você também pode manter a foto pressionada.",
-    "photoError": "Não foi possível tirar a foto. Tente novamente."
+    "photoError": "Não foi possível tirar a foto. Tente novamente.",
+    "moreApps": "Ver mais apps de TaiOne ↗",
+    "moreAppsLabel": "Ver mais apps de TaiOne (abre em uma nova aba)"
   },
   "fr": {
     "browserUpdates": "Le navigateur recherche les mises à jour à chaque ouverture.",
@@ -671,7 +685,9 @@ const messages = {
     "downloadHint": "Retrouvez le JPEG dans Téléchargements.",
     "shareError": "Partage impossible. Touchez Enregistrer la photo pour télécharger.",
     "shareHelp": "Si disponible, touchez Partager pour envoyer le JPEG à l’app de votre choix. Vous pouvez aussi appuyer longuement sur la photo.",
-    "photoError": "Échec de la prise de vue. Réessayez."
+    "photoError": "Échec de la prise de vue. Réessayez.",
+    "moreApps": "Voir d’autres applis de TaiOne ↗",
+    "moreAppsLabel": "Voir d’autres applis de TaiOne (s’ouvre dans un nouvel onglet)"
   },
   "de": {
     "browserUpdates": "Der Browser sucht bei jedem Öffnen nach Updates.",
@@ -755,7 +771,9 @@ const messages = {
     "downloadHint": "Die JPEG-Datei findest du in den Downloads.",
     "shareError": "Teilen nicht möglich. Tippe zum Herunterladen auf „Foto speichern“.",
     "shareHelp": "Wenn verfügbar, sende das JPEG über „Teilen“ an eine App deiner Wahl. Du kannst das Foto auch gedrückt halten.",
-    "photoError": "Aufnahme fehlgeschlagen. Versuche es erneut."
+    "photoError": "Aufnahme fehlgeschlagen. Versuche es erneut.",
+    "moreApps": "Weitere Apps von TaiOne ansehen ↗",
+    "moreAppsLabel": "Weitere Apps von TaiOne ansehen (öffnet in einem neuen Tab)"
   },
   "it": {
     "browserUpdates": "Il browser cerca aggiornamenti a ogni apertura.",
@@ -839,7 +857,9 @@ const messages = {
     "downloadHint": "Trovi il JPEG in Download.",
     "shareError": "Condivisione non disponibile. Tocca Salva foto per scaricare.",
     "shareHelp": "Se disponibile, tocca Condividi per inviare il JPEG all’app che preferisci. Puoi anche tenere premuta la foto.",
-    "photoError": "Scatto non riuscito. Riprova."
+    "photoError": "Scatto non riuscito. Riprova.",
+    "moreApps": "Altre app di TaiOne ↗",
+    "moreAppsLabel": "Altre app di TaiOne (si apre in una nuova scheda)"
   },
   "ru": {
     "browserUpdates": "При каждом открытии браузер проверяет обновления.",
@@ -923,7 +943,9 @@ const messages = {
     "downloadHint": "Ищите JPEG в загрузках.",
     "shareError": "Не удалось поделиться. Нажмите «Сохранить фото» для загрузки.",
     "shareHelp": "Если доступно, нажмите «Поделиться», чтобы отправить JPEG в выбранное приложение. Можно также нажать и удерживать фото.",
-    "photoError": "Не удалось сделать снимок. Повторите попытку."
+    "photoError": "Не удалось сделать снимок. Повторите попытку.",
+    "moreApps": "Другие приложения TaiOne ↗",
+    "moreAppsLabel": "Другие приложения TaiOne (откроется в новой вкладке)"
   },
   "tr": {
     "browserUpdates": "Tarayıcı her açılışta güncellemeleri denetler.",
@@ -1007,7 +1029,9 @@ const messages = {
     "downloadHint": "JPEG dosyasını İndirilenler’de bulabilirsiniz.",
     "shareError": "Paylaşılamadı. İndirmek için Fotoğrafı kaydet’e dokunun.",
     "shareHelp": "Destekleniyorsa Paylaş ile JPEG dosyasını seçtiğiniz uygulamaya gönderin. Fotoğrafa basılı tutmayı da deneyebilirsiniz.",
-    "photoError": "Fotoğraf çekilemedi. Tekrar deneyin."
+    "photoError": "Fotoğraf çekilemedi. Tekrar deneyin.",
+    "moreApps": "TaiOne’un diğer uygulamalarını gör ↗",
+    "moreAppsLabel": "TaiOne’un diğer uygulamalarını gör (yeni sekmede açılır)"
   },
   "ar": {
     "browserUpdates": "يتحقق المتصفح من التحديثات عند كل فتح.",
@@ -1091,7 +1115,9 @@ const messages = {
     "downloadHint": "ابحث عن ملف JPEG في التنزيلات.",
     "shareError": "تعذرت المشاركة. اضغط «حفظ الصورة» للتنزيل.",
     "shareHelp": "إذا كانت المشاركة متاحة، اضغط على رمزها لإرسال ملف JPEG إلى تطبيق تختاره. يمكنك أيضًا الضغط مطولًا على الصورة.",
-    "photoError": "تعذر التقاط الصورة. حاول مجددًا."
+    "photoError": "تعذر التقاط الصورة. حاول مجددًا.",
+    "moreApps": "عرض تطبيقات أخرى من TaiOne ↗",
+    "moreAppsLabel": "عرض تطبيقات أخرى من TaiOne (يُفتح في علامة تبويب جديدة)"
   },
   "hi": {
     "browserUpdates": "ब्राउज़र हर बार खोलने पर अपडेट जाँचता है।",
@@ -1175,7 +1201,9 @@ const messages = {
     "downloadHint": "JPEG को डाउनलोड फ़ोल्डर में देखें।",
     "shareError": "शेयर नहीं हुआ। डाउनलोड के लिए “फ़ोटो सहेजें” दबाएँ।",
     "shareHelp": "उपलब्ध होने पर शेयर बटन से JPEG अपनी पसंद के ऐप में भेजें। आप फ़ोटो को दबाकर भी रख सकते हैं।",
-    "photoError": "फ़ोटो नहीं ली जा सकी। फिर कोशिश करें।"
+    "photoError": "फ़ोटो नहीं ली जा सकी। फिर कोशिश करें।",
+    "moreApps": "TaiOne के अन्य ऐप देखें ↗",
+    "moreAppsLabel": "TaiOne के अन्य ऐप देखें (नए टैब में खुलेगा)"
   },
   "bn": {
     "browserUpdates": "ব্রাউজার প্রতিবার খোলার সময় আপডেট খোঁজে।",
@@ -1259,7 +1287,9 @@ const messages = {
     "downloadHint": "ডাউনলোড ফোল্ডারে JPEG খুঁজুন।",
     "shareError": "শেয়ার করা যায়নি। ডাউনলোড করতে “ছবি সংরক্ষণ” চাপুন।",
     "shareHelp": "সুবিধাটি থাকলে শেয়ার বোতাম দিয়ে পছন্দের অ্যাপে JPEG পাঠান। ছবিটি চেপে ধরেও দেখতে পারেন।",
-    "photoError": "ছবি তোলা যায়নি। আবার চেষ্টা করুন।"
+    "photoError": "ছবি তোলা যায়নি। আবার চেষ্টা করুন।",
+    "moreApps": "TaiOne-এর আরও অ্যাপ দেখুন ↗",
+    "moreAppsLabel": "TaiOne-এর আরও অ্যাপ দেখুন (নতুন ট্যাবে খুলবে)"
   },
   "id": {
     "browserUpdates": "Browser memeriksa pembaruan setiap kali dibuka.",
@@ -1343,7 +1373,9 @@ const messages = {
     "downloadHint": "Cari JPEG di folder Unduhan.",
     "shareError": "Tidak dapat berbagi. Ketuk Simpan foto untuk mengunduh.",
     "shareHelp": "Jika tersedia, ketuk Bagikan untuk mengirim JPEG ke aplikasi pilihan Anda. Anda juga bisa menekan lama foto.",
-    "photoError": "Gagal mengambil foto. Coba lagi."
+    "photoError": "Gagal mengambil foto. Coba lagi.",
+    "moreApps": "Lihat aplikasi lain dari TaiOne ↗",
+    "moreAppsLabel": "Lihat aplikasi lain dari TaiOne (terbuka di tab baru)"
   },
   "vi": {
     "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
@@ -1427,7 +1459,9 @@ const messages = {
     "downloadHint": "Tìm ảnh JPEG trong thư mục Tải về.",
     "shareError": "Không thể chia sẻ. Nhấn Lưu ảnh để tải xuống.",
     "shareHelp": "Nếu được hỗ trợ, nhấn Chia sẻ để gửi ảnh JPEG đến ứng dụng bạn chọn. Bạn cũng có thể nhấn giữ ảnh.",
-    "photoError": "Không chụp được ảnh. Hãy thử lại."
+    "photoError": "Không chụp được ảnh. Hãy thử lại.",
+    "moreApps": "Xem thêm ứng dụng của TaiOne ↗",
+    "moreAppsLabel": "Xem thêm ứng dụng của TaiOne (mở trong tab mới)"
   },
   "th": {
     "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
@@ -1511,7 +1545,9 @@ const messages = {
     "downloadHint": "ดูไฟล์ JPEG ในโฟลเดอร์ดาวน์โหลด",
     "shareError": "แชร์ไม่ได้ แตะบันทึกภาพเพื่อดาวน์โหลด",
     "shareHelp": "หากอุปกรณ์รองรับ ให้แตะแชร์เพื่อส่ง JPEG ไปยังแอปที่เลือก หรือแตะภาพค้างไว้เพื่อดูตัวเลือก",
-    "photoError": "ถ่ายภาพไม่ได้ โปรดลองอีกครั้ง"
+    "photoError": "ถ่ายภาพไม่ได้ โปรดลองอีกครั้ง",
+    "moreApps": "ดูแอปอื่นของ TaiOne ↗",
+    "moreAppsLabel": "ดูแอปอื่นของ TaiOne (เปิดในแท็บใหม่)"
   }
 };
 

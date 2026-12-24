@@ -41,14 +41,20 @@ header, h1, .actions, form, .hint, .setting label { display: flex; align-items: 
 header, form { justify-content: space-between; width: 100% }
 h1 { gap: 10px; font-size: 1.2rem; letter-spacing: -.045em; line-height: 1; font-weight: 650 }
 .mark { height: 32px; width: 32px; stroke-width: 2.35 }
-#version { font: 500 .75rem/1 system-ui; opacity: .72; letter-spacing: .015em }
+.release {
+  display: inline; white-space: nowrap;
+  font: 500 .75rem/1 system-ui; letter-spacing: .015em;
+  user-select: text; -webkit-user-select: text; cursor: text;
+}
+#version { opacity: .76 }
+.byline { opacity: .64 }
 .actions { gap: clamp(0px, 1vw, 12px) }
 .globe { position: relative; width: 44px; height: 44px }
 select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; color: #222; background: white }
 #power { margin-inline-start: 6px; background: #55341012; border: 1px solid #57351126 }
 #power svg { stroke-width: 2 }
 .dark #power { border-color: #ffffff50; background: #ffffff14 }
-.mid #version, .mid .hint { opacity: 1 }
+.mid #version, .mid .byline, .mid .hint { opacity: 1 }
 #screen {
   flex: 1 0 auto; width: 100%; display: flex; align-items: end; justify-content: center;
   border-radius: 10px; cursor: pointer; touch-action: pinch-zoom;
@@ -113,6 +119,11 @@ p { margin-top: .35rem }
 #offline small { display: inline-block; margin-inline-start: 6px; opacity: .8 }
 footer { border-top: 1px solid #d9cec3; margin-top: 1.5rem; padding-top: 1rem; font-size: .9rem }
 footer a, summary { color: inherit; cursor: pointer }
+#moreApps {
+  display: flex; align-items: center; width: fit-content; max-width: 100%;
+  min-height: 44px; margin-top: .5rem; padding-block: 6px;
+  font-weight: 500; overflow-wrap: anywhere;
+}
 pre { white-space: pre-wrap; overflow-wrap: anywhere }
 
 #dock { width: min(100%, 456px); flex: none; display: grid; gap: 8px; min-width: 0 }
@@ -216,7 +227,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
   .actions { gap: 0 }
   .mark { width: 24px; height: 24px }
   h1 { gap: 5px; font-size: .96rem }
-  #version { font-size: .67rem }
+  .release { font-size: .67rem }
   #power { margin-inline-start: 0 }
   #panel { padding: 12px 12px 6px; border-radius: 23px }
   .divided h1 { padding: 6px }
@@ -225,11 +236,11 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
   .divided .mark { display: none }
   .tabs button, .choices button { font-size: .78rem }
 }
-@media (max-width: 382px) {
+@media (max-width: 410px) {
   .mark { display: none }
 }
 @media (max-width: 362px) {
-  h1 span { display: none }
+  h1 > span { display: none }
   .mark, .divided .mark { display: block; width: 22px }
   #panel { padding-inline: 8px }
 }
@@ -295,7 +306,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
 }
 @media (max-height: 319px) and (max-width: 560px) {
   main:not([data-mode]) { grid-template-columns: minmax(100px,1fr) min(66%,315px) }
-  h1 span { display: none }
+  h1 > span { display: none }
   .mark { display: block; width: 18px; height: 18px }
 }
 
