@@ -20,10 +20,16 @@
 }
 :root {
   font: 100%/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
-  background: #fff0dc;
+  --bg: #fff0dc;
+  --surface: #fffaf3;
   --ink: #342a20;
+  --accent: #282725;
+  --line: #d9cec3;
+  --radius: 24px;
+  --tap-min: 44px;
   --edge: clamp(12px, 3vw, 38px);
   --bottom: clamp(18px, 5vh, 64px);
+  background: var(--bg);
 }
 * { box-sizing: border-box }
 [hidden] { display: none !important }
@@ -44,11 +50,17 @@ main {
 }
 svg { flex: none; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round }
 button, select, #offline {
-  border: 0; padding: 0; min-height: 44px; min-width: 44px;
+  border: 0; padding: 0; min-height: var(--tap-min); min-width: var(--tap-min);
   font: inherit; color: inherit; background: transparent; cursor: pointer; touch-action: manipulation;
+  transition: background-color 140ms ease, color 140ms ease, opacity 140ms ease, transform 120ms ease;
 }
 button, .globe { display: grid; place-items: center; border-radius: 50% }
-button:active:not(#screen), .globe:active { opacity: .65 }
+button:active:not(#screen):not(:disabled), .globe:active { opacity: .7; transform: scale(.96) }
+#screen:active { opacity: 1 }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
 :focus-visible, .globe:has(:focus-visible) { outline: 3px solid currentColor; outline-offset: 2px }
 header, h1, .actions, form, .hint, .setting label { display: flex; align-items: center }
 header, form { justify-content: space-between; width: 100% }
@@ -59,10 +71,10 @@ h1 { gap: 10px; font-size: 1.2rem; letter-spacing: -.045em; line-height: 1; font
   font: 500 .75rem/1 system-ui; letter-spacing: .015em;
   user-select: text; -webkit-user-select: text; cursor: text;
 }
-#version { opacity: .76 }
-.byline { opacity: .64 }
+#version { opacity: .82 }
+.byline { opacity: .72 }
 .actions { gap: clamp(0px, 1vw, 12px) }
-.globe { position: relative; width: 44px; height: 44px }
+.globe { position: relative; width: var(--tap-min); height: var(--tap-min) }
 select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; color: #222; background: white }
 #power { margin-inline-start: 6px; background: #55341012; border: 1px solid #57351126 }
 #power svg { stroke-width: 2 }
@@ -74,12 +86,12 @@ select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; co
 }
 #screen::before { content: ""; position: absolute; inset: 0 }
 .actions, #dock { position: relative; z-index: 1 }
-.hint { padding: 18px 0; gap: 8px; font-size: .875rem; font-weight: 500; opacity: .78 }
+.hint { padding: 18px 0; gap: 8px; font-size: .875rem; font-weight: 500; opacity: .84 }
 .hint svg { width: 19px; height: 19px }
 #panel {
   flex: none;
   padding: 14px 16px 7px;
-  background: #282725;
+  background: var(--accent);
   color: #fffdf8;
   border-radius: 28px;
   box-shadow: 0 16px 38px -12px #3d240832, 0 3px 8px #36230f12, inset 0 1px #ffffff25;
@@ -103,37 +115,50 @@ input::-moz-range-track { height: 10px; border-radius: 12px; background: var(--t
 input::-webkit-slider-thumb {
   appearance: none; -webkit-appearance: none; width: 26px; height: 26px; margin-top: -8px;
   border-radius: 50%; background: white; box-shadow: 0 1px 6px #0006, 0 0 0 1px #0002;
+  transition: transform 120ms ease, box-shadow 120ms ease;
 }
 input::-moz-range-thumb {
   width: 26px; height: 26px; border: 0; border-radius: 50%;
   background: white; box-shadow: 0 1px 6px #0006, 0 0 0 1px #0002;
+  transition: transform 120ms ease, box-shadow 120ms ease;
 }
+input[type=range]:active::-webkit-slider-thumb { transform: scale(1.1); box-shadow: 0 2px 10px #0007, 0 0 0 3px #ffffff38 }
+input[type=range]:active::-moz-range-thumb { transform: scale(1.1); box-shadow: 0 2px 10px #0007, 0 0 0 3px #ffffff38 }
 main[data-mode] { padding: 0 }
 main[data-mode] :is(header, #dock, .hint) { display: none }
 main[data-mode] #screen { border-radius: 0; outline-offset: -5px }
 main[data-mode="off"] #screen { align-items: center; touch-action: manipulation }
 main[data-mode="off"] #screen svg { width: 52px; height: 52px; color: #888 }
-#notice:not(:empty) {
+#notice {
   z-index: 9; position: fixed; top: max(4vh, var(--clear-top)); max-width: min(88%, 400px);
   background: #252422; color: white; border-radius: 18px; padding: 10px 18px;
-  box-shadow: 0 2px 10px #0002; text-align: center; pointer-events: none;
+  box-shadow: 0 6px 20px #0003; text-align: center; pointer-events: none;
+  opacity: 1; transform: translateY(0);
+  transition: opacity 220ms ease, transform 220ms ease;
 }
+#notice:empty, #notice[data-state="fade"] { opacity: 0; transform: translateY(-6px) }
 dialog {
   color: #302d29; width: min(92vw, 28rem); max-height: 85vh; max-height: 85dvh;
-  overflow: auto; overscroll-behavior: contain; border: 0; border-radius: 24px; background: #fffaf3; padding: 0 24px 24px;
+  overflow: auto; overscroll-behavior: contain;
+  border: 1px solid #302d2914; border-radius: var(--radius); background: var(--surface);
+  padding: 0 24px 24px;
+  box-shadow: 0 24px 64px -16px #24190c42, 0 4px 16px #24190c18;
 }
 dialog::backdrop { background: #24190c65 }
-form { padding-block: 12px 6px; position: sticky; top: 0; background: inherit }
+form { padding-block: 12px 6px; position: sticky; top: 0; background: inherit; z-index: 1 }
 #close { font-size: 1.65rem; background: #ede6dc }
 .share-app { display: grid; gap: 6px; margin: 4px 0 12px }
 #shareApp {
-  display: flex; align-items: center; justify-content: center; width: 100%; min-height: 44px;
+  display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: var(--tap-min);
   padding: 10px 14px; border-radius: 14px; background: #ede6dc; color: #262421;
   font-weight: 600; text-align: center; overflow-wrap: anywhere;
 }
+#shareApp svg { width: 18px; height: 18px }
+#shareApp.copied { background: #206150; color: #fff }
 #shareApp:disabled { opacity: .6 }
-#shareAppStatus:not(:empty) {
-  display: block; font-size: .88rem; color: #5b5248; overflow-wrap: anywhere;
+#shareAppStatus:not(:empty):not(.sr-only) {
+  display: block; font-size: .88rem; color: #3d352d; background: #f2ebe1;
+  padding: 8px 12px; border-radius: 10px; overflow-wrap: anywhere;
   user-select: text; -webkit-user-select: text;
 }
 h2 { font-size: 1.3rem }
@@ -141,11 +166,11 @@ h3 { margin-bottom: .25rem; font-size: 1rem }
 p { margin-top: .35rem }
 #offline { display: block; background: #302d29; color: white; text-decoration: none; padding: 12px; border-radius: 14px; text-align: center }
 #offline small { display: inline-block; margin-inline-start: 6px; opacity: .8 }
-footer { border-top: 1px solid #d9cec3; margin-top: 1.5rem; padding-top: 1rem; font-size: .9rem }
+footer { border-top: 1px solid var(--line); margin-top: 1.5rem; padding-top: 1rem; font-size: .9rem }
 footer a, summary { color: inherit; cursor: pointer }
 #moreApps {
   display: flex; align-items: center; width: fit-content; max-width: 100%;
-  min-height: 44px; margin-top: .5rem; padding-block: 6px;
+  min-height: var(--tap-min); margin-top: .5rem; padding-block: 6px;
   font-weight: 500; overflow-wrap: anywhere;
 }
 pre { white-space: pre-wrap; overflow-wrap: anywhere }
@@ -181,7 +206,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
 .bar output { min-width: 5ch; text-align: end; margin-inline-end: 5px; font-size: .88rem }
 #split[aria-pressed=true], #camera[aria-pressed=true] { color: #282725; background: #fff7e8; box-shadow: 0 0 0 1px #28272535 }
 #heart[aria-pressed=true] svg { fill: #ffb3a4; stroke: #ffb3a4 }
-#mix { min-width: 0; background: #282725; color: #fff9ef; border-radius: 23px; padding: 4px 6px; box-shadow: 0 5px 16px #28160915 }
+#mix { min-width: 0; background: var(--accent); color: #fff9ef; border-radius: 23px; padding: 4px 6px; box-shadow: 0 5px 16px #28160915 }
 #mix button { justify-content: center; gap: 4px; border-radius: 18px; font-size: .8rem; font-weight: 600 }
 #mix i { background: var(--chip); width: 18px; height: 18px }
 #mix [aria-pressed=true] { background: #575550; outline: 1px solid #fff9ef; outline-offset: -2px }
@@ -227,7 +252,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
 #review[open] { display: flex; flex-direction: column }
 .review-head { gap: 4px; padding: 6px 0 }
 #photoTitle { margin-inline-end: auto; overflow-wrap: anywhere }
-#directDownload { display: grid; place-items: center; color: inherit; min-width: 44px; min-height: 44px; border-radius: 50% }
+#directDownload { display: grid; place-items: center; color: inherit; min-width: var(--tap-min); min-height: var(--tap-min); border-radius: 50% }
 #sharePhoto:disabled, #saveToPhotos:disabled { opacity: .6 }
 #photoHint { text-align: center; font-size: .82rem; color: #695f55; margin: 9px 0 0; text-wrap: pretty }
 #photoHint:empty { display: none }
@@ -306,12 +331,15 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
   .setting label { display: flex; font-size: .74rem }
   #temperature { grid-row: 2 }
   .setting svg { display: none }
-  #temperature { height: 40px }
+  #temperature { height: var(--tap-min) }
   .setting { gap: 0 }
-  #adjust { height: 106px }
+  #adjust { height: 108px }
 }
 @media (hover: hover) {
   header button:hover, .globe:hover, .tabs button:hover:not([aria-pressed=true]), .choices button:hover { background: #827b7026 }
+  #shareApp:hover:not(.copied):not(:disabled), #close:hover, #dismiss:hover, #retake:hover { background: #e3d9cb }
+  #offline:hover, #downloadPhoto:hover, #saveToPhotos:hover { background: #1e1c1a }
+  #update:hover:not(:disabled) { background: #184d3f }
 }
 
 /* Browser bars can leave less than 320px of height in landscape. */
@@ -360,6 +388,32 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
 #versions [hidden] { display:none }
 #versions :focus-visible { outline:2px solid currentColor; outline-offset:-2px }
 #pastVersions a:active { opacity:.72 }
+
+#crashBar {
+  position: fixed; z-index: 20; inset-inline: 12px; bottom: max(12px, env(safe-area-inset-bottom));
+  max-width: 440px; margin-inline: auto; padding: 12px 14px;
+  display: grid; gap: 10px;
+  background: #252422; color: #fffdf8; border-radius: 18px;
+  box-shadow: 0 12px 32px #0005, 0 0 0 1px #ffffff24;
+  font-size: .92rem;
+}
+#crashBar p { margin: 0; line-height: 1.4 }
+.crash-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end }
+#crashBar button {
+  padding: 0 14px; border-radius: 12px; font-weight: 600; font-size: .88rem;
+  background: #3d3b38; color: #fffdf8;
+}
+#crashReload { background: #fff9ef; color: #262421 }
+#crashClose { min-width: var(--tap-min); padding: 0; font-size: 1.35rem }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
 </style>
 </head>
 <body>
@@ -478,8 +532,11 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
       <button id="close" aria-label="Close">×</button>
     </form>
     <div class="share-app">
-      <button id="shareApp" type="button" data-text="shareApp">Share this app</button>
-      <span id="shareAppStatus" role="status" aria-live="polite"></span>
+      <button id="shareApp" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V2m-4 4 4-4 4 4M8 9H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V10a1 1 0 0 0-1-1h-3"/></svg>
+        <span id="shareAppLabel" data-text="shareApp">Share this app</span>
+      </button>
+      <span id="shareAppStatus" class="sr-only" role="status" aria-live="polite"></span>
     </div>
     <p data-rich="usage"></p>
     <p data-rich="controls"></p>
@@ -532,8 +589,16 @@ SOFTWARE.</pre></details>
     </div>
     <p id="photoHint" role="status"></p>
   </dialog>
+  <div id="crashBar" role="alert" hidden>
+    <p id="crashText" data-text="crashMessage">Something went wrong. You can reset settings or reload.</p>
+    <div class="crash-actions">
+      <button id="crashReset" type="button" data-text="resetSettings">Reset settings</button>
+      <button id="crashReload" type="button" data-text="reloadApp">Reload</button>
+      <button id="crashClose" type="button" aria-label="Close">×</button>
+    </div>
+  </div>
 <script>
-const RELEASE = 'v017';
+const RELEASE = 'v018';
 </script>
 <script>
 'use strict';
@@ -2344,6 +2409,27 @@ for (const [code, labels] of Object.entries({
     "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง"
   }
 })) Object.assign(messages[code],labels);
+
+for (const [code, labels] of Object.entries({
+  "en": { "crashMessage": "Something went wrong. You can reset settings or reload.", "resetSettings": "Reset settings", "reloadApp": "Reload" },
+  "zh-TW": { "crashMessage": "發生未預期的錯誤。你可以重設設定或重新載入。", "resetSettings": "重設設定", "reloadApp": "重新載入" },
+  "zh-CN": { "crashMessage": "发生未预期的错误。你可以重置设置或重新加载。", "resetSettings": "重置设置", "reloadApp": "重新加载" },
+  "ja": { "crashMessage": "問題が発生しました。設定をリセットするか再読み込みできます。", "resetSettings": "設定をリセット", "reloadApp": "再読み込み" },
+  "ko": { "crashMessage": "문제가 발생했습니다. 설정을 초기화하거나 새로 고칠 수 있습니다.", "resetSettings": "설정 초기화", "reloadApp": "새로 고침" },
+  "es": { "crashMessage": "Algo salió mal. Puedes restablecer los ajustes o recargar.", "resetSettings": "Restablecer ajustes", "reloadApp": "Recargar" },
+  "pt": { "crashMessage": "Algo deu errado. Você pode redefinir as configurações ou recarregar.", "resetSettings": "Redefinir configurações", "reloadApp": "Recarregar" },
+  "fr": { "crashMessage": "Une erreur s’est produite. Vous pouvez réinitialiser les réglages ou recharger.", "resetSettings": "Réinitialiser", "reloadApp": "Recharger" },
+  "de": { "crashMessage": "Etwas ist schiefgelaufen. Du kannst die Einstellungen zurücksetzen oder neu laden.", "resetSettings": "Zurücksetzen", "reloadApp": "Neu laden" },
+  "it": { "crashMessage": "Si è verificato un problema. Puoi ripristinare le impostazioni o ricaricare.", "resetSettings": "Ripristina", "reloadApp": "Ricarica" },
+  "ru": { "crashMessage": "Что-то пошло не так. Можно сбросить настройки или перезагрузить страницу.", "resetSettings": "Сбросить настройки", "reloadApp": "Перезагрузить" },
+  "tr": { "crashMessage": "Bir sorun oluştu. Ayarları sıfırlayabilir veya sayfayı yeniden yükleyebilirsiniz.", "resetSettings": "Ayarları sıfırla", "reloadApp": "Yeniden yükle" },
+  "ar": { "crashMessage": "حدث خطأ ما. يمكنك إعادة ضبط الإعدادات أو إعادة التحميل.", "resetSettings": "إعادة ضبط الإعدادات", "reloadApp": "إعادة التحميل" },
+  "hi": { "crashMessage": "कुछ गड़बड़ हो गई। आप सेटिंग्स रीसेट कर सकते हैं या पेज दोबारा लोड कर सकते हैं।", "resetSettings": "सेटिंग्स रीसेट करें", "reloadApp": "दोबारा लोड करें" },
+  "bn": { "crashMessage": "কিছু সমস্যা হয়েছে। আপনি সেটিংস রিসেট করতে বা পুনরায় লোড করতে পারেন।", "resetSettings": "সেটিংস রিসেট করুন", "reloadApp": "পুনরায় লোড করুন" },
+  "id": { "crashMessage": "Terjadi masalah. Anda dapat mereset pengaturan atau memuat ulang.", "resetSettings": "Reset pengaturan", "reloadApp": "Muat ulang" },
+  "vi": { "crashMessage": "Đã xảy ra lỗi. Bạn có thể đặt lại cài đặt hoặc tải lại trang.", "resetSettings": "Đặt lại cài đặt", "reloadApp": "Tải lại" },
+  "th": { "crashMessage": "เกิดข้อผิดพลาด คุณสามารถรีเซ็ตการตั้งค่าหรือโหลดใหม่ได้", "resetSettings": "รีเซ็ตการตั้งค่า", "reloadApp": "โหลดใหม่" }
+})) Object.assign(messages[code], labels);
 </script>
 <script>
 // Generated by tools/home.mjs from tools/directory-names.json.
@@ -2840,20 +2926,67 @@ let favorites = [];
 const mirror = createMirror(el, key => notify(t[key]));
 const storageKey = 'webFillLight.language';
 const lightKey = 'webFillLight.light';
+const schemaKey = 'webFillLight.schemaVersion';
+const SCHEMA_VERSION = 2;
 let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
 let t;
 let mode = 'controls';
 let noticeTimer;
+let noticeFadeTimer;
+let shareTimer;
 
-try {
-  choice ||= matchLanguage(localStorage.getItem(storageKey));
-  light = Light.read(JSON.parse(localStorage.getItem(lightKey))) || light;
-  const list = JSON.parse(localStorage.getItem(favoritesKey));
-  if (Array.isArray(list)) favorites = list.map(Light.read).filter(Boolean);
-} catch { /* Private browsing and file URLs may restrict storage. */ }
+// Show a low-profile recovery bar on unexpected runtime errors instead of a dead screen.
+function showCrash() {
+  const bar = el('crashBar');
+  if (!bar) return;
+  if (t) {
+    if (el('crashText')) el('crashText').textContent = t.crashMessage;
+    if (el('crashReset')) el('crashReset').textContent = t.resetSettings;
+    if (el('crashReload')) el('crashReload').textContent = t.reloadApp;
+    if (el('crashClose')) label('crashClose', t.close);
+  }
+  bar.hidden = false;
+}
+window.addEventListener('error', showCrash);
+window.addEventListener('unhandledrejection', showCrash);
+if (el('crashReset')) el('crashReset').onclick = () => {
+  for (const key of [storageKey, lightKey, favoritesKey, schemaKey]) {
+    try { localStorage.removeItem(key); } catch {}
+  }
+  location.reload();
+};
+if (el('crashReload')) el('crashReload').onclick = () => location.reload();
+if (el('crashClose')) el('crashClose').onclick = () => { el('crashBar').hidden = true; };
+
+function safeGet(key) {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+function safeSet(key, value) {
+  try { localStorage.setItem(key, value); return true; } catch { return false; }
+}
+function safeJSON(key) {
+  const raw = safeGet(key);
+  if (!raw) return null;
+  try { return JSON.parse(raw); } catch { return null; }
+}
+function unwrapSchema(value) {
+  return value && typeof value === 'object' && 'schemaVersion' in value && 'data' in value
+    ? value.data : value;
+}
+
+choice ||= matchLanguage(safeGet(storageKey));
+light = Light.read(unwrapSchema(safeJSON(lightKey))) || light;
+const storedFavorites = unwrapSchema(safeJSON(favoritesKey));
+if (Array.isArray(storedFavorites)) favorites = storedFavorites.map(Light.read).filter(Boolean);
+const storedSchema = Number(safeGet(schemaKey));
+if ((safeGet(storageKey) || safeGet(lightKey) || safeGet(favoritesKey)) &&
+    (!Number.isInteger(storedSchema) || storedSchema < SCHEMA_VERSION)) {
+  safeSet(schemaKey, String(SCHEMA_VERSION));
+}
 
 function saveLight() {
-  try { localStorage.setItem(lightKey, JSON.stringify(light)); } catch {}
+  safeSet(lightKey, JSON.stringify(light));
+  safeSet(schemaKey, String(SCHEMA_VERSION));
 }
 
 el('version').textContent = RELEASE;
@@ -2900,7 +3033,8 @@ function translate() {
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
   for (const node of document.querySelectorAll('[data-rich]')) renderRich(node, t[node.dataset.rich]);
   el('moreApps').setAttribute('aria-label', t.moreAppsLabel);
-  if (el('shareAppStatus')) el('shareAppStatus').textContent = '';
+  if (el('crashClose')) label('crashClose', t.close);
+  resetShareFeedback();
   for (const id of ['camera', 'custom', 'brightness', 'swap', 'rotate', 'split', 'ratio'])
     label(id, t[id]);
   label('preview', t.camera);
@@ -2916,10 +3050,12 @@ function translate() {
 }
 language.onchange = () => {
   choice = matchLanguage(language.value);
-  try {
-    if (choice) localStorage.setItem(storageKey, choice);
-    else localStorage.removeItem(storageKey);
-  } catch {}
+  if (choice) {
+    safeSet(storageKey, choice);
+    safeSet(schemaKey, String(SCHEMA_VERSION));
+  } else {
+    try { localStorage.removeItem(storageKey); } catch {}
+  }
   if (location.protocol !== 'file:') {
     const url = new URL(location.href);
     url.searchParams.delete('lang');
@@ -2928,20 +3064,33 @@ language.onchange = () => {
   translate();
 };
 window.addEventListener('languagechange', () => { if (!choice) translate(); });
+function resetShareFeedback() {
+  clearTimeout(shareTimer);
+  const btn = el('shareApp');
+  const text = el('shareAppLabel');
+  const status = el('shareAppStatus');
+  if (btn) btn.classList.toggle('copied', false);
+  if (text && t) text.textContent = t.shareApp;
+  if (status) {
+    status.textContent = '';
+    status.classList.toggle('sr-only', true);
+  }
+}
 el('help').onclick = () => {
   mirror.cancel();
-  if (el('shareAppStatus')) el('shareAppStatus').textContent = '';
+  resetShareFeedback();
   dialog.showModal();
   dialog.scrollTop = 0;
 };
 if (el('shareApp')) {
   el('shareApp').onclick = async () => {
     const btn = el('shareApp');
+    const text = el('shareAppLabel');
     const status = el('shareAppStatus');
     if (btn.disabled) return;
     const shareUrl = 'https://peterkuo.github.io/fill-light/' + (choice ? '?lang=' + encodeURIComponent(choice) : '');
     btn.disabled = true;
-    status.textContent = '';
+    resetShareFeedback();
     try {
       if (navigator.share) {
         try {
@@ -2954,10 +3103,14 @@ if (el('shareApp')) {
       if (navigator.clipboard?.writeText) {
         try {
           await navigator.clipboard.writeText(shareUrl);
+          btn.classList.toggle('copied', true);
+          if (text) text.textContent = '✓ ' + t.shareCopied;
           status.textContent = t.shareCopied;
+          shareTimer = setTimeout(resetShareFeedback, 1800);
           return;
         } catch { /* Fallback to selectable URL below. */ }
       }
+      status.classList.toggle('sr-only', false);
       status.textContent = shareUrl;
     } finally {
       btn.disabled = false;
@@ -2967,8 +3120,21 @@ if (el('shareApp')) {
 
 function notify(message = '') {
   clearTimeout(noticeTimer);
-  el('notice').textContent = message;
-  if (message) noticeTimer = setTimeout(() => notify(), 3200);
+  clearTimeout(noticeFadeTimer);
+  const box = el('notice');
+  box.textContent = message;
+  if (!message) {
+    box.removeAttribute('data-state');
+    return;
+  }
+  box.setAttribute('data-state', 'show');
+  noticeFadeTimer = setTimeout(() => {
+    box.setAttribute('data-state', 'fade');
+    noticeTimer = setTimeout(() => {
+      box.textContent = '';
+      box.removeAttribute('data-state');
+    }, 220);
+  }, 1800);
 }
 document.addEventListener('fullscreenchange', updateFullscreen);
 el('full').onclick = async () => {
@@ -3077,10 +3243,12 @@ el('heart').onclick = () => {
   const index = favorites.findIndex(s => Light.same(light, s));
   if (index < 0) favorites.unshift({ ...light });
   else favorites.splice(index, 1);
-  try {
-    localStorage.setItem(favoritesKey, JSON.stringify(favorites));
+  if (safeSet(favoritesKey, JSON.stringify(favorites))) {
+    safeSet(schemaKey, String(SCHEMA_VERSION));
     notify(index < 0 ? t.saved : t.removed);
-  } catch { notify(t.temporary); }
+  } else {
+    notify(t.temporary);
+  }
   if (tab === 'favorites') renderChoices();
   paint();
 };
@@ -3207,9 +3375,20 @@ function setMode(next) {
 }
 el('power').onclick = () => setMode('off');
 document.addEventListener('keydown', event => {
-  if (event.key !== 'Escape' || el('review').open || dialog.open) return;
-  mirror.cancel();
-  if (mode !== 'controls') setMode('controls');
+  if (event.defaultPrevented) return;
+  if (event.key === 'Escape') {
+    if (el('review').open || dialog.open) return;
+    mirror.cancel();
+    if (mode !== 'controls') setMode('controls');
+    return;
+  }
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = event.target?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || event.target?.isContentEditable) return;
+    if (el('review').open || dialog.open) return;
+    event.preventDefault?.();
+    el('help').click();
+  }
 });
 
 // A short tap toggles the panel. A vertical drag changes only the light level.

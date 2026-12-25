@@ -102,3 +102,25 @@ Edge 模擬手機、平板直橫向與安全區，測過重開、復線不換版
   - **R037 清單入口優先於顯示模式**：`sw.js` 與 `site.js` 辨識 `from=webApps`，強制走 `browser` 快取、不觸碰 `manual`（installed）快取、載入後移除 `from` 與 `__launch` 內部參數。
   - **照片檔名統一**：`mirror.js` 自拍下載檔名由 `webFillLight-<ts>.jpg` 統一為 `fill-light-<ts>.jpg`（保留原有 `webFillLight.*` 偏好儲存鍵與 `archive:webFillLight:` 歷史封存前綴）。
   - 重建 `offline.html`，`node --test tools/verify.mjs` 32/32 PASS（新增 R053、R034、R037 斷言）。
+
+## v018 · R2 規範升級（`d6540e5`）、UI 打磨、封存 `v017` 與 GitHub Actions CI
+
+- **已升級與打磨項目（`v017` → `v018`）**：
+  - **四層 `docs/KNOWLEDGE.md`**：對齊 `webapp-kit/template/docs/KNOWLEDGE.md` 四層結構（願景／憲法／真人原話 → 給人看的技術真相 → 核心決策與踩坑 → 收件區），保留所有既有原則並壓縮精簡 ≤ 150 行。
+  - **穩健性底線（防禦性前端）**：
+    - `localStorage` 拆為獨立 `safeGet`／`safeSet`／`safeJSON`（各自 `try/catch`），修復舊版共用單一 `try/catch` 時若 `webFillLight.light` JSON 損毀會連帶遺失 `webFillLight.favorites` 的問題；導入獨立鍵 `webFillLight.schemaVersion = 2`（向下相容 v001–v017 扁平格式與 `{ schemaVersion, data }` 包裹物件）。
+    - 新增全域 `window.error` / `unhandledrejection` 逃生出口 `#crashBar`（低調提示＋「重設設定」逐鍵 `removeItem` 不呼叫 `localStorage.clear()`＋「重新載入」＋關閉按鈕），補齊 18 語系 `crashMessage`／`resetSettings`／`reloadApp`。
+    - 嚴格確認 Zero CDN Drift（`offline.html` 零外部資源，`style.css` 零 `@import`/`url(`）。
+  - **系列一致性與 UI 專業打磨**：
+    - `style.css` `:root` 補齊並實際引用共用 Design Tokens（`--bg`、`--surface`、`--ink`、`--accent`、`--line`、`--radius`、`--tap-min: 44px`），補上 `@media (prefers-reduced-motion: reduce)`；極矮橫向（`max-height: 360px`）色溫滑桿提高至 `44px`；強化 `#version`（`.82`）、`.byline`（`.72`）、`.hint`（`.84`）對比度；為按鈕／滑桿／彈窗加入柔和過渡、按壓微回饋與溫潤陰影層次。
+    - 統一微互動：`#notice` Toast 改為約 `1.8s` 平滑淡出（不擠動版面）；補上 `?` 快捷鍵開說明（輸入欄內不誤觸）。
+    - Open Graph：於 `<!-- web:head -->` 內補齊 `og:type`、`og:title`、`og:description`、`og:url`、`og:image`（`offline.html` 自動移除不污染離線檔）。
+    - **R053 分享體驗打磨**：`#shareApp` 維持於「？」說明頂端，新增簡潔分享 SVG 圖示，複製成功時於按鈕原地切換 `#206150` 柔和綠色 `✓` 狀態（1.8s 還原、完全不擠動版面，避免原生 `<dialog>` top layer 遮住頁面 `#notice`），失敗時才展開可選取純文字網址卡片。
+  - **封存舊版與 CI**：使用 `tools/history.mjs` 封存 `v017`（`ff5bb65`）至 `history/v017.html` 與 `history/index.json`；新增 `tools/smoke.mjs` 與 `.github/workflows/verify.yml`（跑 `node --test tools/verify.mjs`、Playwright 桌面＋手機煙霧測試與部署後 Pages 檢查）。
+  - **未變更項目**：保留既有 `webApps` 公開清單交由協調者批次同步；本專案為正式版（非 Beta）。
+- **如何測試與已測結果**：
+  - 語法掃描：19 支 JS/MJS 檔案 `node --check` 通過；靜態掃描 72 個唯一 ID、Open Graph 齊全、無未預期外部資源。
+  - 單元測試：`node tools/offline.mjs` 重建離線檔後執行 `node --test tools/verify.mjs` → **33/33 PASS**（新增損毀 JSON 降級、`?` 快捷鍵、OG tags、Design Tokens、`prefers-reduced-motion`、`#crashBar` 驗證）。
+  - 無頭瀏覽器煙霧測試（Windows Edge CDP，暫存腳本已刪除）：0 `console.error` / `pageerror` / 失敗請求；桌面 `1280×800`（en）、手機 `390×844`（zh-TW 含損毀 JSON 降級、ar RTL）、極矮橫向 `667×350`（`#temperature` 高 44px）皆 0 水平溢位、0 標頭重疊、主按鍵與 `#shareApp` ≥ 44px；neon 分屏＋收藏＋`1.8s` Toast 淡出＋`?` 快捷鍵＋R053 分享不擠動回饋與網址回退＋`localStorage` 重整還原（`schemaVersion=2`）＋`#crashBar` 逃生出口＋`offline.html`（`file://`）全部 PASS。
+- **已知限制與下一步（實機待測）**：
+  - iPhone/iPad Safari 與 Android 手機/平板 Chrome 的相機權限與裁切、原生分享選單、鍵盤動畫、Wake Lock、主畫面安裝與雙快取離線冷啟動、實體 `⌘S` 及 18 語系母語校對；推送後待 GitHub Actions `verify.yml` 與 Pages 部署完成確認。

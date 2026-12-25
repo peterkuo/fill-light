@@ -10,6 +10,11 @@
   <meta name="apple-mobile-web-app-title" content="Fill light">
   <meta name="application-name" content="Fill light">
   <!-- web:head -->
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Fill light — Screen fill light">
+  <meta property="og:description" content="Use your phone, tablet or computer screen as a fill light. Adjust brightness and color temperature, then tap to hide the controls. Works offline.">
+  <meta property="og:url" content="https://peterkuo.github.io/fill-light/">
+  <meta property="og:image" content="https://peterkuo.github.io/fill-light/icons/app-512.png">
   <link rel="alternate" hreflang="x-default" href="https://peterkuo.github.io/fill-light/">
   <link rel="alternate" hreflang="en" href="https://peterkuo.github.io/fill-light/?lang=en">
   <link rel="alternate" hreflang="zh-TW" href="https://peterkuo.github.io/fill-light/?lang=zh-TW">
@@ -160,8 +165,11 @@
       <button id="close" aria-label="Close">×</button>
     </form>
     <div class="share-app">
-      <button id="shareApp" type="button" data-text="shareApp">Share this app</button>
-      <span id="shareAppStatus" role="status" aria-live="polite"></span>
+      <button id="shareApp" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V2m-4 4 4-4 4 4M8 9H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V10a1 1 0 0 0-1-1h-3"/></svg>
+        <span id="shareAppLabel" data-text="shareApp">Share this app</span>
+      </button>
+      <span id="shareAppStatus" class="sr-only" role="status" aria-live="polite"></span>
     </div>
     <p data-rich="usage"></p>
     <p data-rich="controls"></p>
@@ -214,5 +222,13 @@
     </div>
     <p id="photoHint" role="status"></p>
   </dialog>
+  <div id="crashBar" role="alert" hidden>
+    <p id="crashText" data-text="crashMessage">Something went wrong. You can reset settings or reload.</p>
+    <div class="crash-actions">
+      <button id="crashReset" type="button" data-text="resetSettings">Reset settings</button>
+      <button id="crashReload" type="button" data-text="reloadApp">Reload</button>
+      <button id="crashClose" type="button" aria-label="Close">×</button>
+    </div>
+  </div>
 </body>
 </html>

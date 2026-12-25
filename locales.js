@@ -1806,3 +1806,24 @@ for (const [code, labels] of Object.entries({
     "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง"
   }
 })) Object.assign(messages[code],labels);
+
+for (const [code, labels] of Object.entries({
+  "en": { "crashMessage": "Something went wrong. You can reset settings or reload.", "resetSettings": "Reset settings", "reloadApp": "Reload" },
+  "zh-TW": { "crashMessage": "發生未預期的錯誤。你可以重設設定或重新載入。", "resetSettings": "重設設定", "reloadApp": "重新載入" },
+  "zh-CN": { "crashMessage": "发生未预期的错误。你可以重置设置或重新加载。", "resetSettings": "重置设置", "reloadApp": "重新加载" },
+  "ja": { "crashMessage": "問題が発生しました。設定をリセットするか再読み込みできます。", "resetSettings": "設定をリセット", "reloadApp": "再読み込み" },
+  "ko": { "crashMessage": "문제가 발생했습니다. 설정을 초기화하거나 새로 고칠 수 있습니다.", "resetSettings": "설정 초기화", "reloadApp": "새로 고침" },
+  "es": { "crashMessage": "Algo salió mal. Puedes restablecer los ajustes o recargar.", "resetSettings": "Restablecer ajustes", "reloadApp": "Recargar" },
+  "pt": { "crashMessage": "Algo deu errado. Você pode redefinir as configurações ou recarregar.", "resetSettings": "Redefinir configurações", "reloadApp": "Recarregar" },
+  "fr": { "crashMessage": "Une erreur s’est produite. Vous pouvez réinitialiser les réglages ou recharger.", "resetSettings": "Réinitialiser", "reloadApp": "Recharger" },
+  "de": { "crashMessage": "Etwas ist schiefgelaufen. Du kannst die Einstellungen zurücksetzen oder neu laden.", "resetSettings": "Zurücksetzen", "reloadApp": "Neu laden" },
+  "it": { "crashMessage": "Si è verificato un problema. Puoi ripristinare le impostazioni o ricaricare.", "resetSettings": "Ripristina", "reloadApp": "Ricarica" },
+  "ru": { "crashMessage": "Что-то пошло не так. Можно сбросить настройки или перезагрузить страницу.", "resetSettings": "Сбросить настройки", "reloadApp": "Перезагрузить" },
+  "tr": { "crashMessage": "Bir sorun oluştu. Ayarları sıfırlayabilir veya sayfayı yeniden yükleyebilirsiniz.", "resetSettings": "Ayarları sıfırla", "reloadApp": "Yeniden yükle" },
+  "ar": { "crashMessage": "حدث خطأ ما. يمكنك إعادة ضبط الإعدادات أو إعادة التحميل.", "resetSettings": "إعادة ضبط الإعدادات", "reloadApp": "إعادة التحميل" },
+  "hi": { "crashMessage": "कुछ गड़बड़ हो गई। आप सेटिंग्स रीसेट कर सकते हैं या पेज दोबारा लोड कर सकते हैं।", "resetSettings": "सेटिंग्स रीसेट करें", "reloadApp": "दोबारा लोड करें" },
+  "bn": { "crashMessage": "কিছু সমস্যা হয়েছে। আপনি সেটিংস রিসেট করতে বা পুনরায় লোড করতে পারেন।", "resetSettings": "সেটিংস রিসেট করুন", "reloadApp": "পুনরায় লোড করুন" },
+  "id": { "crashMessage": "Terjadi masalah. Anda dapat mereset pengaturan atau memuat ulang.", "resetSettings": "Reset pengaturan", "reloadApp": "Muat ulang" },
+  "vi": { "crashMessage": "Đã xảy ra lỗi. Bạn có thể đặt lại cài đặt hoặc tải lại trang.", "resetSettings": "Đặt lại cài đặt", "reloadApp": "Tải lại" },
+  "th": { "crashMessage": "เกิดข้อผิดพลาด คุณสามารถรีเซ็ตการตั้งค่าหรือโหลดใหม่ได้", "resetSettings": "รีเซ็ตการตั้งค่า", "reloadApp": "โหลดใหม่" }
+})) Object.assign(messages[code], labels);

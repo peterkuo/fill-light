@@ -44,20 +44,67 @@ let favorites = [];
 const mirror = createMirror(el, key => notify(t[key]));
 const storageKey = 'webFillLight.language';
 const lightKey = 'webFillLight.light';
+const schemaKey = 'webFillLight.schemaVersion';
+const SCHEMA_VERSION = 2;
 let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
 let t;
 let mode = 'controls';
 let noticeTimer;
+let noticeFadeTimer;
+let shareTimer;
 
-try {
-  choice ||= matchLanguage(localStorage.getItem(storageKey));
-  light = Light.read(JSON.parse(localStorage.getItem(lightKey))) || light;
-  const list = JSON.parse(localStorage.getItem(favoritesKey));
-  if (Array.isArray(list)) favorites = list.map(Light.read).filter(Boolean);
-} catch { /* Private browsing and file URLs may restrict storage. */ }
+// Show a low-profile recovery bar on unexpected runtime errors instead of a dead screen.
+function showCrash() {
+  const bar = el('crashBar');
+  if (!bar) return;
+  if (t) {
+    if (el('crashText')) el('crashText').textContent = t.crashMessage;
+    if (el('crashReset')) el('crashReset').textContent = t.resetSettings;
+    if (el('crashReload')) el('crashReload').textContent = t.reloadApp;
+    if (el('crashClose')) label('crashClose', t.close);
+  }
+  bar.hidden = false;
+}
+window.addEventListener('error', showCrash);
+window.addEventListener('unhandledrejection', showCrash);
+if (el('crashReset')) el('crashReset').onclick = () => {
+  for (const key of [storageKey, lightKey, favoritesKey, schemaKey]) {
+    try { localStorage.removeItem(key); } catch {}
+  }
+  location.reload();
+};
+if (el('crashReload')) el('crashReload').onclick = () => location.reload();
+if (el('crashClose')) el('crashClose').onclick = () => { el('crashBar').hidden = true; };
+
+function safeGet(key) {
+  try { return localStorage.getItem(key); } catch { return null; }
+}
+function safeSet(key, value) {
+  try { localStorage.setItem(key, value); return true; } catch { return false; }
+}
+function safeJSON(key) {
+  const raw = safeGet(key);
+  if (!raw) return null;
+  try { return JSON.parse(raw); } catch { return null; }
+}
+function unwrapSchema(value) {
+  return value && typeof value === 'object' && 'schemaVersion' in value && 'data' in value
+    ? value.data : value;
+}
+
+choice ||= matchLanguage(safeGet(storageKey));
+light = Light.read(unwrapSchema(safeJSON(lightKey))) || light;
+const storedFavorites = unwrapSchema(safeJSON(favoritesKey));
+if (Array.isArray(storedFavorites)) favorites = storedFavorites.map(Light.read).filter(Boolean);
+const storedSchema = Number(safeGet(schemaKey));
+if ((safeGet(storageKey) || safeGet(lightKey) || safeGet(favoritesKey)) &&
+    (!Number.isInteger(storedSchema) || storedSchema < SCHEMA_VERSION)) {
+  safeSet(schemaKey, String(SCHEMA_VERSION));
+}
 
 function saveLight() {
-  try { localStorage.setItem(lightKey, JSON.stringify(light)); } catch {}
+  safeSet(lightKey, JSON.stringify(light));
+  safeSet(schemaKey, String(SCHEMA_VERSION));
 }
 
 el('version').textContent = RELEASE;
@@ -104,7 +151,8 @@ function translate() {
   for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
   for (const node of document.querySelectorAll('[data-rich]')) renderRich(node, t[node.dataset.rich]);
   el('moreApps').setAttribute('aria-label', t.moreAppsLabel);
-  if (el('shareAppStatus')) el('shareAppStatus').textContent = '';
+  if (el('crashClose')) label('crashClose', t.close);
+  resetShareFeedback();
   for (const id of ['camera', 'custom', 'brightness', 'swap', 'rotate', 'split', 'ratio'])
     label(id, t[id]);
   label('preview', t.camera);
@@ -120,10 +168,12 @@ function translate() {
 }
 language.onchange = () => {
   choice = matchLanguage(language.value);
-  try {
-    if (choice) localStorage.setItem(storageKey, choice);
-    else localStorage.removeItem(storageKey);
-  } catch {}
+  if (choice) {
+    safeSet(storageKey, choice);
+    safeSet(schemaKey, String(SCHEMA_VERSION));
+  } else {
+    try { localStorage.removeItem(storageKey); } catch {}
+  }
   if (location.protocol !== 'file:') {
     const url = new URL(location.href);
     url.searchParams.delete('lang');
@@ -132,20 +182,33 @@ language.onchange = () => {
   translate();
 };
 window.addEventListener('languagechange', () => { if (!choice) translate(); });
+function resetShareFeedback() {
+  clearTimeout(shareTimer);
+  const btn = el('shareApp');
+  const text = el('shareAppLabel');
+  const status = el('shareAppStatus');
+  if (btn) btn.classList.toggle('copied', false);
+  if (text && t) text.textContent = t.shareApp;
+  if (status) {
+    status.textContent = '';
+    status.classList.toggle('sr-only', true);
+  }
+}
 el('help').onclick = () => {
   mirror.cancel();
-  if (el('shareAppStatus')) el('shareAppStatus').textContent = '';
+  resetShareFeedback();
   dialog.showModal();
   dialog.scrollTop = 0;
 };
 if (el('shareApp')) {
   el('shareApp').onclick = async () => {
     const btn = el('shareApp');
+    const text = el('shareAppLabel');
     const status = el('shareAppStatus');
     if (btn.disabled) return;
     const shareUrl = 'https://peterkuo.github.io/fill-light/' + (choice ? '?lang=' + encodeURIComponent(choice) : '');
     btn.disabled = true;
-    status.textContent = '';
+    resetShareFeedback();
     try {
       if (navigator.share) {
         try {
@@ -158,10 +221,14 @@ if (el('shareApp')) {
       if (navigator.clipboard?.writeText) {
         try {
           await navigator.clipboard.writeText(shareUrl);
+          btn.classList.toggle('copied', true);
+          if (text) text.textContent = '✓ ' + t.shareCopied;
           status.textContent = t.shareCopied;
+          shareTimer = setTimeout(resetShareFeedback, 1800);
           return;
         } catch { /* Fallback to selectable URL below. */ }
       }
+      status.classList.toggle('sr-only', false);
       status.textContent = shareUrl;
     } finally {
       btn.disabled = false;
@@ -171,8 +238,21 @@ if (el('shareApp')) {
 
 function notify(message = '') {
   clearTimeout(noticeTimer);
-  el('notice').textContent = message;
-  if (message) noticeTimer = setTimeout(() => notify(), 3200);
+  clearTimeout(noticeFadeTimer);
+  const box = el('notice');
+  box.textContent = message;
+  if (!message) {
+    box.removeAttribute('data-state');
+    return;
+  }
+  box.setAttribute('data-state', 'show');
+  noticeFadeTimer = setTimeout(() => {
+    box.setAttribute('data-state', 'fade');
+    noticeTimer = setTimeout(() => {
+      box.textContent = '';
+      box.removeAttribute('data-state');
+    }, 220);
+  }, 1800);
 }
 document.addEventListener('fullscreenchange', updateFullscreen);
 el('full').onclick = async () => {
@@ -281,10 +361,12 @@ el('heart').onclick = () => {
   const index = favorites.findIndex(s => Light.same(light, s));
   if (index < 0) favorites.unshift({ ...light });
   else favorites.splice(index, 1);
-  try {
-    localStorage.setItem(favoritesKey, JSON.stringify(favorites));
+  if (safeSet(favoritesKey, JSON.stringify(favorites))) {
+    safeSet(schemaKey, String(SCHEMA_VERSION));
     notify(index < 0 ? t.saved : t.removed);
-  } catch { notify(t.temporary); }
+  } else {
+    notify(t.temporary);
+  }
   if (tab === 'favorites') renderChoices();
   paint();
 };
@@ -411,9 +493,20 @@ function setMode(next) {
 }
 el('power').onclick = () => setMode('off');
 document.addEventListener('keydown', event => {
-  if (event.key !== 'Escape' || el('review').open || dialog.open) return;
-  mirror.cancel();
-  if (mode !== 'controls') setMode('controls');
+  if (event.defaultPrevented) return;
+  if (event.key === 'Escape') {
+    if (el('review').open || dialog.open) return;
+    mirror.cancel();
+    if (mode !== 'controls') setMode('controls');
+    return;
+  }
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = event.target?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || event.target?.isContentEditable) return;
+    if (el('review').open || dialog.open) return;
+    event.preventDefault?.();
+    el('help').click();
+  }
 });
 
 // A short tap toggles the panel. A vertical drag changes only the light level.

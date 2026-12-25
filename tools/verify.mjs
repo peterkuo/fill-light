@@ -53,6 +53,15 @@ test('one portable file with same version and full license', () => {
   assert.match(read('index.html'), /href="\.\/offline.html" download=/);
   assert.match(read('index.html'), /<small class="release" dir="ltr"><span id="version"><\/span> <span class="byline">by TaiOne<\/span><\/small>/);
   assert.match(read('index.html'), /<dialog\b[^>]*aria-labelledby="guide"[\s\S]*?<form method="dialog">[\s\S]*?<\/form>\s*<div class="share-app">\s*<button id="shareApp"/);
+  for (const prop of ['og:type','og:title','og:description','og:url','og:image']) {
+    assert.ok(read('index.html').includes('property="' + prop + '"'), prop);
+  }
+  for (const token of ['--bg:','--surface:','--ink:','--accent:','--line:','--radius:','--tap-min:']) {
+    assert.ok(read('style.css').includes(token), token);
+  }
+  assert.match(read('style.css'), /prefers-reduced-motion:\s*reduce/);
+  assert.match(read('index.html'), /id="crashBar"[^>]*hidden/);
+  assert.doesNotMatch(read('app.js'), /localStorage\.clear\s*\(/);
   for (const [lang, t] of Object.entries(messages)) {
     assert.ok(t.moreApps.includes('TaiOne'), lang + ' moreApps');
     assert.ok(t.moreAppsLabel.includes('TaiOne'), lang + ' moreAppsLabel');
@@ -87,7 +96,7 @@ test('cache and home screen assets are local', () => {
 });
 
 // Minimal DOM for the actual application and the scripts in the portable build.
-function lightApp({ saved, wakeLock, mediaDevices, portable = false } = {}) {
+function lightApp({ saved, extraStore, wakeLock, mediaDevices, portable = false } = {}) {
   const nodes = new Map();
   function node(id) {
     if (!nodes.has(id)) nodes.set(id, {
@@ -108,6 +117,7 @@ function lightApp({ saved, wakeLock, mediaDevices, portable = false } = {}) {
   for (const [, id, value] of html.matchAll(/type="range" id="(\w+)"[^>]+ value="(\d+)"/g)) node(id).value = value;
   let serial = 0;
   const store = new Map([['webFillLight.light', saved]]);
+  if (extraStore) for (const [k, v] of Object.entries(extraStore)) store.set(k, v);
   const document = Object.assign(node('document'), {
     documentElement: node('html'), getElementById: node,
     createElement: () => node('child' + serial++), querySelectorAll: () => []
@@ -674,4 +684,18 @@ test('one public GoatCounter visit, isolated from private URLs and offline use',
   }
   assert.equal(simulate(entry,false).length,0);
   assert.equal(simulate(entry,true,true).length,0);
+});
+
+test('corrupted light JSON degrades safely without losing favorites and ? opens help', () => {
+  const fav = JSON.stringify([{ a: '#ffbfad', b: 7000, level: 80, split: '', ratio: 50 }]);
+  const { node, color } = lightApp({ saved: '{broken', extraStore: { 'webFillLight.favorites': fav } });
+  assert.equal(color(), '#fff0dc');
+  node('favorites').onclick();
+  assert.equal(node('choices').children.length, 1);
+  let helped = 0;
+  node('help').click = () => { helped++; };
+  node('document').onkeydown({ key: '?', target: { tagName: 'INPUT' }, preventDefault() {} });
+  assert.equal(helped, 0);
+  node('document').onkeydown({ key: '?', target: { tagName: 'BODY' }, preventDefault() {} });
+  assert.equal(helped, 1);
 });
