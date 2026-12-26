@@ -94,6 +94,8 @@ function unwrapSchema(value) {
 
 choice ||= matchLanguage(safeGet(storageKey));
 light = Light.read(unwrapSchema(safeJSON(lightKey))) || light;
+const sharedLight = Light.fromParams(new URLSearchParams(location.search));
+if (sharedLight) light = sharedLight;
 const storedFavorites = unwrapSchema(safeJSON(favoritesKey));
 if (Array.isArray(storedFavorites)) favorites = storedFavorites.map(Light.read).filter(Boolean);
 const storedSchema = Number(safeGet(schemaKey));
@@ -153,8 +155,8 @@ function translate() {
   el('moreApps').setAttribute('aria-label', t.moreAppsLabel);
   if (el('crashClose')) label('crashClose', t.close);
   resetShareFeedback();
-  for (const id of ['camera', 'custom', 'brightness', 'swap', 'rotate', 'split', 'ratio'])
-    label(id, t[id]);
+  for (const id of ['camera', 'custom', 'brightness', 'swap', 'feather', 'rotate', 'split', 'ratio'])
+    if (el(id)) label(id, t[id]);
   label('preview', t.camera);
   label('stop', t.close);
   label('size', t.resize);
@@ -184,11 +186,16 @@ language.onchange = () => {
 window.addEventListener('languagechange', () => { if (!choice) translate(); });
 function resetShareFeedback() {
   clearTimeout(shareTimer);
-  const btn = el('shareApp');
-  const text = el('shareAppLabel');
   const status = el('shareAppStatus');
-  if (btn) btn.classList.toggle('copied', false);
-  if (text && t) text.textContent = t.shareApp;
+  for (const [btnId, labelId, key] of [
+    ['shareApp', 'shareAppLabel', 'shareApp'],
+    ['shareLight', 'shareLightLabel', 'shareLight']
+  ]) {
+    const btn = el(btnId);
+    const text = el(labelId);
+    if (btn) btn.classList.toggle('copied', false);
+    if (text && t) text.textContent = t[key];
+  }
   if (status) {
     status.textContent = '';
     status.classList.toggle('sr-only', true);
@@ -200,39 +207,52 @@ el('help').onclick = () => {
   dialog.showModal();
   dialog.scrollTop = 0;
 };
-if (el('shareApp')) {
-  el('shareApp').onclick = async () => {
-    const btn = el('shareApp');
-    const text = el('shareAppLabel');
-    const status = el('shareAppStatus');
-    if (btn.disabled) return;
-    const shareUrl = 'https://peterkuo.github.io/fill-light/' + (choice ? '?lang=' + encodeURIComponent(choice) : '');
-    btn.disabled = true;
-    resetShareFeedback();
-    try {
-      if (navigator.share) {
-        try {
-          await navigator.share({ title: document.title, url: shareUrl });
-          return;
-        } catch (error) {
-          if (error?.name === 'AbortError') return;
-        }
+async function shareLink(btnId, labelId, shareUrl) {
+  const btn = el(btnId);
+  const text = el(labelId);
+  const status = el('shareAppStatus');
+  if (!btn || btn.disabled) return;
+  btn.disabled = true;
+  resetShareFeedback();
+  try {
+    if (navigator.share) {
+      try {
+        await navigator.share({ title: document.title, url: shareUrl });
+        return;
+      } catch (error) {
+        if (error?.name === 'AbortError') return;
       }
-      if (navigator.clipboard?.writeText) {
-        try {
-          await navigator.clipboard.writeText(shareUrl);
-          btn.classList.toggle('copied', true);
-          if (text) text.textContent = '✓ ' + t.shareCopied;
-          status.textContent = t.shareCopied;
-          shareTimer = setTimeout(resetShareFeedback, 1800);
-          return;
-        } catch { /* Fallback to selectable URL below. */ }
-      }
+    }
+    if (navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        btn.classList.toggle('copied', true);
+        if (text) text.textContent = '✓ ' + t.shareCopied;
+        if (status) status.textContent = t.shareCopied;
+        shareTimer = setTimeout(resetShareFeedback, 1800);
+        return;
+      } catch { /* Fallback to selectable URL below. */ }
+    }
+    if (status) {
       status.classList.toggle('sr-only', false);
       status.textContent = shareUrl;
-    } finally {
-      btn.disabled = false;
     }
+  } finally {
+    btn.disabled = false;
+  }
+}
+if (el('shareApp')) {
+  el('shareApp').onclick = () => {
+    const shareUrl = 'https://peterkuo.github.io/fill-light/' + (choice ? '?lang=' + encodeURIComponent(choice) : '');
+    return shareLink('shareApp', 'shareAppLabel', shareUrl);
+  };
+}
+if (el('shareLight')) {
+  el('shareLight').onclick = () => {
+    const params = Light.toParams(light);
+    if (choice) params.set('lang', choice);
+    const shareUrl = 'https://peterkuo.github.io/fill-light/?' + params.toString();
+    return shareLink('shareLight', 'shareLightLabel', shareUrl);
   };
 }
 
@@ -331,7 +351,8 @@ function paint() {
   el('custom').value = Light.color(v);
   if (document.activeElement !== el('hex')) el('hex').value = Light.color(v).toUpperCase();
   temperature.value = isK ? v : 5000;
-  el('kelvin').textContent = temperature.ariaValueText = isK ? v + ' K' : '—';
+  el('kelvin').textContent = temperature.ariaValueText = isK ? v + ' K' : t.custom;
+  el('kelvin').classList.toggle('muted', !isK);
   const items = choices.hidden ? [] : options();
   Array.from(choices.children).forEach((button, i) => {
     button.setAttribute('aria-pressed', String(selected(items[i][1])));
@@ -340,6 +361,7 @@ function paint() {
   el('heart').setAttribute('aria-pressed', String(saved));
   label('heart', saved ? t.remove : t.save);
   el('split').setAttribute('aria-pressed', String(!!split));
+  if (el('feather')) el('feather').setAttribute('aria-pressed', String(!!light.soft));
   el('mix').hidden = !split;
   el('first').setAttribute('aria-pressed', String(side === 'a'));
   el('second').setAttribute('aria-pressed', String(side === 'b'));
@@ -379,6 +401,12 @@ brightness.onchange = () => {
 temperature.oninput = () => { light[side] = +temperature.value; paint(); };
 el('custom').oninput = () => { light[side] = el('custom').value; paint(); };
 temperature.onchange = el('custom').onchange = saveLight;
+el('hex').oninput = e => {
+  const value = e.target.value.trim().replace(/^#/, '').toLowerCase();
+  if (/^[0-9a-f]{6}$/.test(value) && '#' + value !== Light.color(light[side])) {
+    selectLight('#' + value);
+  }
+};
 el('hex').onkeydown = e => {
   if (e.key === 'Enter') e.target.blur();
   if (e.key === 'Escape') { e.target.value = Light.color(light[side]); e.target.blur(); }
@@ -397,9 +425,15 @@ function changeSplit() {
 }
 el('split').onclick = () => {
   light.split = light.split ? '' : 'x';
+  if (!light.split) delete light.soft;
   side = 'a';
   if (light.split && Light.color(light.a) === Light.color(light.b))
     light.b = Light.color(light.a) === Light.color(3000) ? 7000 : 3000;
+  changeSplit();
+};
+if (el('feather')) el('feather').onclick = () => {
+  if (light.soft) delete light.soft;
+  else light.soft = true;
   changeSplit();
 };
 function editSide(next) {
@@ -491,6 +525,17 @@ function setMode(next) {
   mirror.place();
   syncWakeLock();
 }
+function stepLight(direction) {
+  const entries = tab === 'tune' ? Object.entries(Light.palette) : options();
+  if (!entries.length) return;
+  const i = entries.findIndex(([, v]) => selected(v));
+  const delta = direction * (root.dir === 'rtl' ? -1 : 1);
+  const next = i < 0 ? (delta > 0 ? 0 : entries.length - 1) : (i + delta + entries.length) % entries.length;
+  const [key, value] = entries[next];
+  selectLight(value);
+  if (mode === 'light') notify(t[key] || key);
+}
+
 el('power').onclick = () => setMode('off');
 document.addEventListener('keydown', event => {
   if (event.defaultPrevented) return;
@@ -500,12 +545,47 @@ document.addEventListener('keydown', event => {
     if (mode !== 'controls') setMode('controls');
     return;
   }
-  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
-    const tag = event.target?.tagName;
-    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || event.target?.isContentEditable) return;
-    if (el('review').open || dialog.open) return;
+  if (event.ctrlKey || event.metaKey || event.altKey) return;
+  const tag = event.target?.tagName;
+  if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || event.target?.isContentEditable) return;
+  if (el('review').open || dialog.open) return;
+  if (event.key === '?') {
     event.preventDefault?.();
     el('help').click();
+    return;
+  }
+  if (event.key === '0') {
+    event.preventDefault?.();
+    setMode(mode === 'off' ? 'controls' : 'off');
+    return;
+  }
+  if (event.key === ' ' || event.code === 'Space') {
+    if (tag === 'BUTTON' || tag === 'A') {
+      if (event.target === screenButton && !el('mirror').hidden && !el('shutter').disabled) {
+        event.preventDefault?.();
+        el('shutter').click();
+      }
+      return;
+    }
+    event.preventDefault?.();
+    if (!el('mirror').hidden && !el('shutter').disabled) el('shutter').click();
+    else toggleScreen();
+    return;
+  }
+  if (mode === 'off') return;
+  if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+    event.preventDefault?.();
+    const step = event.key === 'ArrowUp' ? 5 : -5;
+    light.level = Math.min(100, Math.max(1, light.level + step));
+    paint();
+    saveLight();
+    if (mode === 'light') notify(el('level').textContent);
+    else if (light.level === 100) notify(t.maxHint);
+    return;
+  }
+  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    event.preventDefault?.();
+    stepLight(event.key === 'ArrowRight' ? 1 : -1);
   }
 });
 
@@ -542,15 +622,7 @@ screenButton.onpointermove = event => {
 screenButton.onlostpointercapture = event => {
   if (event.pointerId !== drag?.id) return;
   if (drag.horizontal && Math.abs(drag.dx) >= 36 && !multiTouch && mode !== 'off') {
-    const entries = tab === 'tune' ? Object.entries(Light.palette) : options();
-    if (entries.length) {
-      const i = entries.findIndex(([, v]) => selected(v));
-      const delta = (drag.dx < 0 ? 1 : -1) * (root.dir === 'rtl' ? -1 : 1);
-      const next = i < 0 ? (delta > 0 ? 0 : entries.length - 1) : (i + delta + entries.length) % entries.length;
-      const [key, value] = entries[next];
-      selectLight(value);
-      if (mode === 'light') notify(t[key] || key);
-    }
+    stepLight(drag.dx < 0 ? 1 : -1);
   } else if (moved && !drag.horizontal) {
     saveLight();
     if (brightness.value === '100') notify(t.maxHint);

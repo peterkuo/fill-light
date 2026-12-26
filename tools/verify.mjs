@@ -96,7 +96,7 @@ test('cache and home screen assets are local', () => {
 });
 
 // Minimal DOM for the actual application and the scripts in the portable build.
-function lightApp({ saved, extraStore, wakeLock, mediaDevices, portable = false } = {}) {
+function lightApp({ saved, extraStore, wakeLock, mediaDevices, portable = false, search = '' } = {}) {
   const nodes = new Map();
   function node(id) {
     if (!nodes.has(id)) nodes.set(id, {
@@ -127,7 +127,7 @@ function lightApp({ saved, extraStore, wakeLock, mediaDevices, portable = false 
     : ['version.js', 'locales.js', 'home-names.js', 'light.js', 'mirror.js', 'app.js'].map(read).join('\n');
   const context = {
     document, window: node('window'), navigator: {wakeLock, mediaDevices}, innerWidth: 400, innerHeight: 800,
-    location: {search: ''}, Option: class {}, URLSearchParams, setTimeout() {}, clearTimeout() {}
+    location: {search}, Option: class {}, URLSearchParams, setTimeout() {}, clearTimeout() {}
   };
   if (!portable) context.localStorage = {
     getItem: key => store.get(key), setItem: (key, value) => store.set(key, value)
@@ -698,4 +698,44 @@ test('corrupted light JSON degrades safely without losing favorites and ? opens 
   assert.equal(helped, 0);
   node('document').onkeydown({ key: '?', target: { tagName: 'BODY' }, preventDefault() {} });
   assert.equal(helped, 1);
+});
+
+test('v019: live hex preview, custom kelvin label, soft blend, keyboard flow and URL recipe', () => {
+  assert.doesNotMatch(read('style.css'), /h1\s*>\s*span\s*\{\s*display:\s*none/i);
+  const { node, color, store } = lightApp();
+  node('hex').oninput({ target: { value: 'ff8844' } });
+  assert.equal(color(), '#ff8844');
+  assert.equal(node('kelvin').textContent, messages.en.custom);
+
+  // Soft blend toggle in split mode
+  node('split').onclick();
+  assert.match(node('html').style.backgroundImage, /50%,.*50%\)/);
+  node('feather').onclick();
+  assert.equal(node('feather')['aria-pressed'], 'true');
+  assert.match(node('html').style.backgroundImage, /32%,.*68%\)/);
+  assert.equal(JSON.parse(store.get('webFillLight.light')).soft, true);
+  node('split').onclick();
+  assert.equal(JSON.parse(store.get('webFillLight.light')).soft, undefined);
+
+  // Desktop keyboard shortcuts
+  node('document').onkeydown({ key: 'ArrowDown', target: { tagName: 'BODY' }, preventDefault() {} });
+  assert.equal(node('brightness').value, 95);
+  node('document').onkeydown({ key: 'ArrowUp', target: { tagName: 'BODY' }, preventDefault() {} });
+  assert.equal(node('brightness').value, 100);
+  node('document').onkeydown({ key: 'ArrowRight', target: { tagName: 'BODY' }, preventDefault() {} });
+  assert.equal(color(), '#ffffff');
+  node('document').onkeydown({ key: ' ', code: 'Space', target: { tagName: 'BODY' }, preventDefault() {} });
+  assert.equal(node('main').dataset.mode, 'light');
+  node('document').onkeydown({ key: ' ', code: 'Space', target: { tagName: 'BODY' }, preventDefault() {} });
+  assert.equal(node('main').dataset.mode, undefined);
+  node('document').onkeydown({ key: '0', target: { tagName: 'BODY' }, preventDefault() {} });
+  assert.equal(node('main').dataset.mode, 'off');
+  node('document').onkeydown({ key: '0', target: { tagName: 'BODY' }, preventDefault() {} });
+  assert.equal(node('main').dataset.mode, undefined);
+
+  // URL recipe restores split + soft + level
+  const shared = lightApp({ search: '?a=d7acff&b=80deff&split=x&ratio=60&soft=1&level=80' });
+  assert.equal(shared.node('brightness').value, 80);
+  assert.equal(shared.node('feather')['aria-pressed'], 'true');
+  assert.match(shared.node('html').style.backgroundImage, /42%,.*78%\)/);
 });

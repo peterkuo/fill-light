@@ -106,7 +106,7 @@ function createPhotoActions(el) {
   return { prepare, clear, translate(t) { labels = t; render(); } };
 }
 
-function createShutter(el, video, closeCamera, message) {
+function createShutter(el, video, closeCamera, message, hooks) {
   const timer = el('timer');
   const shutter = el('shutter');
   const counter = el('countdown');
@@ -215,9 +215,16 @@ function createShutter(el, video, closeCamera, message) {
   video.addEventListener('loadeddata', render);
   video.addEventListener('playing', render);
   video.addEventListener('emptied', cancel);
-  review.onclose = clearPhoto;
+  review.onclose = () => {
+    clearPhoto();
+    hooks?.onReviewClose?.();
+  };
   el('dismiss').onclick = () => review.close();
   el('retake').onclick = () => {
+    if (hooks?.onRetake) {
+      hooks.onRetake(() => review.close());
+      return;
+    }
     review.close();
     el('camera').click();
   };
@@ -243,17 +250,27 @@ function createMirror(el, message) {
   const box = el('mirror');
   const video = el('preview');
   const button = el('camera');
-  const capture = createShutter(el, video, stop, message);
   let generation = 0;
   let stream = null;
   let active = false;
+  let standby = false;
+  let standbyTimer;
+  let retaking = false;
   let size = 0;
   let x = .5, y = .22;
   let drag;
 
+  function clearStandby() {
+    clearTimeout(standbyTimer);
+    standbyTimer = null;
+    standby = false;
+  }
+
   function stop() {
     generation++;
     active = false;
+    retaking = false;
+    clearStandby();
     drag = null;
     button.setAttribute('aria-pressed', 'false');
     button.removeAttribute('aria-busy');
@@ -263,6 +280,47 @@ function createMirror(el, message) {
     if (stream) stream.getTracks().forEach(track => track.stop());
     stream = null;
   }
+
+  // Keep the camera stream briefly warm during photo review so Retake resumes
+  // immediately without a cold getUserMedia restart. Always release on dismiss,
+  // timeout, power off, or page hide.
+  function holdForReview() {
+    if (!stream) { stop(); return; }
+    clearStandby();
+    standby = true;
+    box.hidden = true;
+    capture.cancel();
+    video.pause?.();
+    standbyTimer = setTimeout(() => { if (standby) stop(); }, 15000);
+  }
+
+  async function resumeOrReopen(closeReview) {
+    const canResume = standby && stream &&
+      stream.getVideoTracks().some(track => !track.readyState || track.readyState === 'live');
+    retaking = canResume;
+    closeReview();
+    retaking = false;
+    if (!canResume) {
+      stop();
+      button.click();
+      return;
+    }
+    clearStandby();
+    const id = generation;
+    box.hidden = false;
+    place();
+    try {
+      await video.play?.();
+      if (id === generation) capture.render();
+    } catch {
+      if (id === generation) { stop(); button.click(); }
+    }
+  }
+
+  const capture = createShutter(el, video, holdForReview, message, {
+    onRetake: resumeOrReopen,
+    onReviewClose: () => { if (!retaking && standby) stop(); }
+  });
 
   function place() {
     if (box.hidden) return;

@@ -1827,3 +1827,24 @@ for (const [code, labels] of Object.entries({
   "vi": { "crashMessage": "Đã xảy ra lỗi. Bạn có thể đặt lại cài đặt hoặc tải lại trang.", "resetSettings": "Đặt lại cài đặt", "reloadApp": "Tải lại" },
   "th": { "crashMessage": "เกิดข้อผิดพลาด คุณสามารถรีเซ็ตการตั้งค่าหรือโหลดใหม่ได้", "resetSettings": "รีเซ็ตการตั้งค่า", "reloadApp": "โหลดใหม่" }
 })) Object.assign(messages[code], labels);
+
+for (const [code, labels] of Object.entries({
+  "en": { "feather": "Soft blend", "shareLight": "Share this light" },
+  "zh-TW": { "feather": "柔邊漸層", "shareLight": "分享目前光影" },
+  "zh-CN": { "feather": "柔边渐变", "shareLight": "分享当前光影" },
+  "ja": { "feather": "ソフトブレンド", "shareLight": "この光を共有" },
+  "ko": { "feather": "부드러운 경계", "shareLight": "현재 조명 공유" },
+  "es": { "feather": "Degradado suave", "shareLight": "Compartir esta luz" },
+  "pt": { "feather": "Transição suave", "shareLight": "Compartilhar esta luz" },
+  "fr": { "feather": "Fondu doux", "shareLight": "Partager cette lumière" },
+  "de": { "feather": "Weicher Übergang", "shareLight": "Dieses Licht teilen" },
+  "it": { "feather": "Sfumatura morbida", "shareLight": "Condividi questa luce" },
+  "ru": { "feather": "Мягкий переход", "shareLight": "Поделиться светом" },
+  "tr": { "feather": "Yumuşak geçiş", "shareLight": "Bu ışığı paylaş" },
+  "ar": { "feather": "تدرج ناعم", "shareLight": "مشاركة هذه الإضاءة" },
+  "hi": { "feather": "मुलायम मिश्रण", "shareLight": "यह रोशनी शेयर करें" },
+  "bn": { "feather": "নরম মিশ্রণ", "shareLight": "এই আলো শেয়ার করুন" },
+  "id": { "feather": "Gradasi lembut", "shareLight": "Bagikan cahaya ini" },
+  "vi": { "feather": "Chuyển màu mềm", "shareLight": "Chia sẻ ánh sáng này" },
+  "th": { "feather": "ไล่เฉดนุ่มนวล", "shareLight": "แชร์แสงนี้" }
+})) Object.assign(messages[code], labels);

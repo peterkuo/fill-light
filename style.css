@@ -134,17 +134,17 @@ dialog {
 dialog::backdrop { background: #24190c65 }
 form { padding-block: 12px 6px; position: sticky; top: 0; background: inherit; z-index: 1 }
 #close { font-size: 1.65rem; background: #ede6dc }
-.share-app { display: grid; gap: 6px; margin: 4px 0 12px }
-#shareApp {
+.share-app { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 8px; margin: 4px 0 12px }
+#shareApp, #shareLight {
   display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: var(--tap-min);
   padding: 10px 14px; border-radius: 14px; background: #ede6dc; color: #262421;
   font-weight: 600; text-align: center; overflow-wrap: anywhere;
 }
-#shareApp svg { width: 18px; height: 18px }
-#shareApp.copied { background: #206150; color: #fff }
-#shareApp:disabled { opacity: .6 }
+#shareApp svg, #shareLight svg { width: 18px; height: 18px }
+#shareApp.copied, #shareLight.copied { background: #206150; color: #fff }
+#shareApp:disabled, #shareLight:disabled { opacity: .6 }
 #shareAppStatus:not(:empty):not(.sr-only) {
-  display: block; font-size: .88rem; color: #3d352d; background: #f2ebe1;
+  grid-column: 1 / -1; display: block; font-size: .88rem; color: #3d352d; background: #f2ebe1;
   padding: 8px 12px; border-radius: 10px; overflow-wrap: anywhere;
   user-select: text; -webkit-user-select: text;
 }
@@ -181,6 +181,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
 .choices span { max-width: 100% }
 #adjust { display: grid; gap: 12px; padding-inline: 6px }
 .custom, .bar, #mix, #mix button { display: flex; align-items: center }
+#kelvin.muted { opacity: .72; font-weight: 500; font-size: .85rem }
 .custom { gap: 10px; font-size: .95rem }
 .custom label { margin-inline-end: auto; overflow-wrap: anywhere }
 #custom, #hex { height: 44px; background: #403e3a; border: none; border-radius: 12px; padding: 4px }
@@ -197,12 +198,12 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
 #mix button { justify-content: center; gap: 4px; border-radius: 18px; font-size: .8rem; font-weight: 600 }
 #mix i { background: var(--chip); width: 18px; height: 18px }
 #mix [aria-pressed=true] { background: #575550; outline: 1px solid #fff9ef; outline-offset: -2px }
-#mix output { font-size: .8rem; min-width: 5ch; text-align: end }
+#mix output { font-size: .8rem; min-width: 4ch; text-align: end }
 #mix svg { width: 19px }
 #mix #ratio { margin-inline: 2px }
 #seam { position: fixed; z-index: 1; transform: translate(-50%,-50%); background: #292725; color: #fff; touch-action: none; cursor: ew-resize; box-shadow: 0 0 0 1px #fff7 }
 .stacked #seam { cursor: ns-resize }
-.stacked #seam svg, .stacked #swap svg, .stacked #split svg { transform: rotate(90deg) }
+.stacked #seam svg, .stacked #swap svg, .stacked #split svg, .stacked #feather svg { transform: rotate(90deg) }
 .divided .hint { display: none }
 .divided header { color: #262521 }
 .divided .actions, .divided h1 { background: #fffaf1ed; border-radius: 28px }
@@ -261,6 +262,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
 #camera[aria-pressed=true] { background: #354d41; color: white }
 @media (max-width: 540px) {
   .actions { gap: 0 }
+  #full { display: none }
   .mark { width: 24px; height: 24px }
   h1 { gap: 5px; font-size: .96rem }
   .release { font-size: .67rem }
@@ -276,8 +278,8 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
   .mark { display: none }
 }
 @media (max-width: 362px) {
-  h1 > span { display: none }
-  .mark, .divided .mark { display: block; width: 22px }
+  h1 { gap: 4px; font-size: .9rem }
+  .release { font-size: .64rem }
   #panel { padding-inline: 8px }
 }
 @media (max-height: 620px) {
@@ -324,7 +326,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
 }
 @media (hover: hover) {
   header button:hover, .globe:hover, .tabs button:hover:not([aria-pressed=true]), .choices button:hover { background: #827b7026 }
-  #shareApp:hover:not(.copied):not(:disabled), #close:hover, #dismiss:hover, #retake:hover { background: #e3d9cb }
+  #shareApp:hover:not(.copied):not(:disabled), #shareLight:hover:not(.copied):not(:disabled), #close:hover, #dismiss:hover, #retake:hover { background: #e3d9cb }
   #offline:hover, #downloadPhoto:hover, #saveToPhotos:hover { background: #1e1c1a }
   #update:hover:not(:disabled) { background: #184d3f }
 }
@@ -345,8 +347,6 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
 }
 @media (max-height: 319px) and (max-width: 560px) {
   main:not([data-mode]) { grid-template-columns: minmax(100px,1fr) min(66%,315px) }
-  h1 > span { display: none }
-  .mark { display: block; width: 18px; height: 18px }
 }
 
 #update:not([hidden]) {

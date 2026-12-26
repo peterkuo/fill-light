@@ -124,3 +124,18 @@ Edge 模擬手機、平板直橫向與安全區，測過重開、復線不換版
   - 無頭瀏覽器煙霧測試（Windows Edge CDP，暫存腳本已刪除）：0 `console.error` / `pageerror` / 失敗請求；桌面 `1280×800`（en）、手機 `390×844`（zh-TW 含損毀 JSON 降級、ar RTL）、極矮橫向 `667×350`（`#temperature` 高 44px）皆 0 水平溢位、0 標頭重疊、主按鍵與 `#shareApp` ≥ 44px；neon 分屏＋收藏＋`1.8s` Toast 淡出＋`?` 快捷鍵＋R053 分享不擠動回饋與網址回退＋`localStorage` 重整還原（`schemaVersion=2`）＋`#crashBar` 逃生出口＋`offline.html`（`file://`）全部 PASS。
 - **已知限制與下一步（實機待測）**：
   - iPhone/iPad Safari 與 Android 手機/平板 Chrome 的相機權限與裁切、原生分享選單、鍵盤動畫、Wake Lock、主畫面安裝與雙快取離線冷啟動、實體 `⌘S` 及 18 語系母語校對；推送後待 GitHub Actions `verify.yml` 與 Pages 部署完成確認。
+
+## v019 · Wave3-Flagship90 精品化打磨（依 `docs/REVIEW.md` Top 3）
+
+- **已修補與升級項目（`v018` → `v019`）**：
+  - **保住窄螢幕標題與精簡頂列**：`@media (max-width: 540px)` 隱藏與純光模式重疊的 `#full` 瀏覽器全螢幕鍵，並移除 `max-width: 362px` 與極矮橫向隱藏 `h1 > span` 的妥協規則，確保 360px 窄螢幕完整顯示 `Fill light` 與 `v019 by TaiOne`。
+  - **即時 HEX 調色與友善色溫顯示**：`#hex` 新增 `oninput` 即時預覽合法六位色碼（保留 `onblur` 錯誤提示與復原）；自訂色時 `#kelvin` 由孤立破折號 `—` 改顯示各語系 `t.custom`（淡化樣式）。
+  - **雙色分屏「柔邊漸層」切換**：`light.js` 新增可選 `soft` 屬性（預設硬邊不輸出 `soft` 鍵，100% 向下相容舊儲存與測試）與 `±18%` 柔邊漸層渲染，`#mix` 新增 `#feather` 切換鈕並同步支援 18 語系與收藏保存。
+  - **桌機快捷鍵矩陣**：非輸入欄與無彈窗開啟時，支援 `↑/↓` 調亮度 ±5%、`←/→` 切同分頁色票（支援 RTL）、`Space` 隱藏／恢復面板（開自拍鏡時觸發拍照）、`0` 熄燈／恢復。
+  - **自拍鏡無縫重拍 `#retake`**：`mirror.js` 於拍照進入 `#review` 時改先暫停預覽並設 15 秒待機逾時，點 `#retake` 直接恢復既有 live 串流免重開 `getUserMedia`；關閉預覽、逾時、關燈或切背景仍立即釋放串流，守住隱私憲法。
+  - **光影配方 URL 還原與分享**：`Light.fromParams` / `Light.toParams` 支援 `?a=...&b=...&split=...&ratio=...&soft=1&level=...` 載入配光；「？」內 `#shareApp` 旁新增 `#shareLight`（18 語系），與 R053 共用分享／複製原地綠色 `✓` 回饋與網址回退。
+  - 重建單檔離線版 `offline.html`。
+- **自動化驗收結果**：
+  - `node --test tools/verify.mjs`：**34/34 PASS**（新增 v019 整合測試涵蓋即時 HEX、柔邊漸層、桌機快捷鍵、URL 配光與窄螢幕標題規則）。
+  - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs fill-light`：**PASS（0 error, 0 warn）**。
+  - `node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs fill-light`：**PASS（5/5 gates）**。

@@ -112,6 +112,9 @@
         </button>
         <input type="range" id="ratio" min="10" max="90" value="50" aria-label="Split ratio">
         <output id="percent" for="ratio">50%</output>
+        <button id="feather" aria-label="Soft blend" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M9 4v16" opacity=".4"/><path d="M12 4v16"/><path d="M15 4v16" opacity=".4"/></svg>
+        </button>
         <button id="rotate" aria-label="Rotate">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4v6h-6M3 20v-6h6M4 9a9 9 0 0 1 16.5-.5M20 15a9 9 0 0 1-16.5.5"/></svg>
         </button>
@@ -168,6 +171,10 @@
       <button id="shareApp" type="button">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V2m-4 4 4-4 4 4M8 9H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V10a1 1 0 0 0-1-1h-3"/></svg>
         <span id="shareAppLabel" data-text="shareApp">Share this app</span>
+      </button>
+      <button id="shareLight" type="button">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.93 4.93l2.12 2.12M16.95 16.95l2.12 2.12M19.07 4.93l-2.12 2.12M7.05 16.95l-2.12 2.12"/></svg>
+        <span id="shareLightLabel" data-text="shareLight">Share this light</span>
       </button>
       <span id="shareAppStatus" class="sr-only" role="status" aria-live="polite"></span>
     </div>
